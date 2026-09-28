@@ -1,0 +1,15 @@
+{
+  "name": "bridge-engine",
+  "version": "0.1.0",
+  "description": "Bridge card-play engine: rules, LIN parsing, DDS solver, computer card selection",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./*": "./*"
+  },
+  "files": ["index.js", "src", "dds"],
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  }
+}

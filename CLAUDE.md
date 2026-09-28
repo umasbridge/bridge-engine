@@ -1,0 +1,66 @@
+# bridge-engine
+
+Bridge card-play engine: rules, play state, LIN parsing, the double-dummy solver and the
+computer's card selection. Plain ESM JS with no DOM, no build step and no dependencies. It runs
+in node and in the browser. The goal of this repo is to make the computer an expert card player.
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `src/engine.js` | **Card selection.** `selectCard(dds, state, userSeats, declarer)` returns `{ suit, rank }` for `state.turn`. |
+| `src/game.js` | Seats, ranks, `trickWinner`, `initPlay` (the state shape), `applyCard`, `legalMoves`, `cloneState`, `isComplete`, `toDealPbn` |
+| `src/lin.js` | `parseDeal`, `parseAuction`, `parseContractOpt`, `parseLead`, `parseScriptCards` (BBO LIN) |
+| `src/dd.js` | `loadSolver()` (lazy-loads `dds/`, returns a `Dds`), `ddSuggest`, `ddCardScores`, `calcDdTable` |
+| `dds/` | Emscripten build of Bo Haglund's DDS (wasm embedded in `dds.js`). Don't edit. |
+| `index.js` | Re-exports everything |
+| `test/smoke.mjs` | `npm test`: plays known deals and checks the engine's cards |
+
+## How selectCard decides
+
+- Routing: when the user defends alone, the user's partner uses `selectPartnerCard`, declarer and
+  dummy use `selectDeclarerCard`; otherwise `selectAdversaryCard`. On an exception it logs
+  `[IPS] practical search failed` and falls back to `ddSuggest`.
+- Candidates come from DDS future-tricks scores (`dds.SolveBoardPBN`); mostly the DD-optimal cards,
+  and each `select*Card` builds its own list. They're ranked by the sort in each `select*Card`:
+  setting trick → side wins trick → hard penalties (the IPS rules: `promotesUserCard`,
+  `playsUnnecessaryHonor`, `playsBelowThirdHandHigh`, `missesRequiredHonorCover`, …) → TTP gain
+  → carding (`cardingPenalty`: UDCA/STD attitude, count, suit preference) → sampled-world belief
+  (`sampleHiddenWorlds` + `evaluateBeliefCandidates`; see `BELIEF_CONFIG`).
+- Rules reach game functions through `P()` (the `BP` object). They were adapted from the old
+  `~/ips` repo, which is no longer used; the `[IPS]` names are historical.
+- `globalThis.BP_IPS_DEBUG = true` prints each decision's candidate table (`console.table`).
+
+## Working on the engine
+
+Test in node; no browser is needed. `test/smoke.mjs` shows the pattern:
+
+```js
+import { parseDeal, initPlay, applyCard, loadSolver, selectCard } from './index.js';
+const dds = await loadSolver();
+const deal = parseDeal('md|1<S>,<W>,<N>,<E>|');           // LIN md order: S, W, N, E
+const state = initPlay({ hands: deal.hands, leader: 'W', trump: 'S', declarer: 'S', contractLevel: 6 });
+applyCard(state, { suit: 'C', rank: 'K' });
+selectCard(dds, state, new Set(['W']), 'S');               // the card for state.turn
+```
+
+When the engine gets a play wrong, add the position to `test/` with the expected card before
+changing the rules, so improvements can't silently undo earlier ones.
+
+## Consumers
+
+bsd-app serves this repo at `/bridge-engine` (its `vite.config.js` `bridgeEnginePlugin`: uses
+`../bridge-engine` when present, else `node_modules/bridge-engine`, and copies `index.js`, `src`
+and `dds` into `dist/` on build). bsd-app's `/bridge-lib` tables import it by that URL:
+BridgePlayer (computer play), bridge-common (rules/LIN/solver, re-exported to DealViewer),
+DDPlay (solver). Through those, games-display and bsd-problems use it. So keep module imports
+relative inside this repo, and keep the public API in `index.js` stable or update bridge-lib too.
+
+## Gotchas
+
+- `applyCard` plays the card for `state.turn` and does not check that the seat holds it. If the
+  card is missing, `splice(-1, 1)` silently removes the seat's lowest card in that suit. Recorded
+  LIN play that skips a card (e.g. book problems that omit dummy's play) corrupts the deal, and
+  the computer then stalls.
+- `bsd-app/bridge-lib/ddplay/DDPlay.js` still has its own copy of the play rules; only its solver
+  comes from here.
