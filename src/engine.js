@@ -49,6 +49,11 @@ const P = () => BP;
   function promotesUserCard(state, card, userSeats) {
     const RVAL = P().RVAL;
     const SEATS = P().SEATS;
+    // Capturing with a card that wins the current trick is purposeful, not a
+    // gratuitous promotion: taking declarer's played honor (and incidentally
+    // promoting the next card down) is what winning the trick means. Without
+    // this, 4th-hand DA over declarer's DQ is wrongly penalized and ducked.
+    if (state.trick.length > 0 && winsCurrentTrick(state, card)) return false;
     const cardRV = RVAL[card.rank];
     for (const uSeat of userSeats) {
       for (const uRank of state.remaining[uSeat][card.suit]) {
@@ -88,6 +93,9 @@ const P = () => BP;
     if (state.trick.length === 0) return false;
     const ledSuit = state.trick[0].suit;
     if (card.suit === ledSuit) return false;
+    // Ruffing is not a suit-abandoning discard: these length/guard rules model
+    // releasing a SIDE-suit stopper, which does not apply to playing a trump.
+    if (state.trump && card.suit === state.trump) return false;
     const SEATS = P().SEATS;
     let userCount = 0, adversaryCount = 0;
     for (const seat of SEATS) {
@@ -106,6 +114,7 @@ const P = () => BP;
     if (state.trick.length === 0) return false;
     const ledSuit = state.trick[0].suit;
     if (card.suit === ledSuit) return false;
+    if (state.trump && card.suit === state.trump) return false; // ruffing, not unguarding
 
     const { RVAL, SEATS } = P();
     const suit = card.suit;
@@ -141,6 +150,7 @@ const P = () => BP;
     if (state.trick.length === 0) return false;
     const ledSuit = state.trick[0].suit;
     if (card.suit === ledSuit) return false;
+    if (state.trump && card.suit === state.trump) return false; // ruffing, not unguarding
     const { SEATS } = P();
     const maxUserLength = Math.max(0, ...[...userSeats]
       .map(seat => (state.remaining?.[seat]?.[card.suit] || []).length));
@@ -1132,11 +1142,27 @@ const P = () => BP;
       return a.ddLoss - b.ddLoss;
     if (a.winsThenSettingRuff !== b.winsThenSettingRuff)
       return a.winsThenSettingRuff ? -1 : 1;
-    if (trickInProgress && a.sideWinsTrick !== b.sideWinsTrick)
-      return a.sideWinsTrick ? -1 : 1;
     if (a.winsSettingTrick !== b.winsSettingTrick)
       return a.winsSettingTrick ? -1 : 1;
     if (a.penalty !== b.penalty) return a.penalty - b.penalty;
+    // Among DD-equal cards, prefer the one that gives the declaring side a
+    // losing option (a "trap"). When DD says the same tricks are available
+    // either way (the ddLoss check above already prevents surrendering a real
+    // trick), the right card is the one that poses declarer a real problem in
+    // the actual deal — not the one that merely scores best across sampled
+    // belief worlds. This applies to leads too: returning a card into
+    // declarer's winners (practicalValue 0) is worse than a lead that makes
+    // declarer guess (board 17: leading H4 into AQ876 vs a diamond/club that
+    // creates a losing option). So practical trap value ranks above belief,
+    // "side wins this trick", and ttpGain here.
+    if (a.ddLoss === b.ddLoss
+        && a.practical.practicalValue !== b.practical.practicalValue)
+      return b.practical.practicalValue - a.practical.practicalValue;
+    if (a.ddLoss === b.ddLoss
+        && a.practical.trapCount !== b.practical.trapCount)
+      return b.practical.trapCount - a.practical.trapCount;
+    if (trickInProgress && a.sideWinsTrick !== b.sideWinsTrick)
+      return a.sideWinsTrick ? -1 : 1;
     // A decoded suit-preference return is mandatory only among equally DD-
     // effective cards. It outranks speculative trap value but never costs a
     // double-dummy trick.
@@ -1155,6 +1181,18 @@ const P = () => BP;
     // signal. On lead, practical trap value remains more important.
     if (trickInProgress && a.ttpGain !== b.ttpGain)
       return a.ttpGain - b.ttpGain;
+    // A swindle concedes a DD trick to manufacture a losing option for
+    // declarer. That is only worth a trick when the safer lines offer no
+    // practical chance of their own. If a lower-ddLoss card already gives
+    // declarer a way to go wrong, never pay a trick for a flashier swindle —
+    // in particular, never open declarer's tenace for nothing. Board 13:
+    // leading a diamond into West's DAQJ concedes a trick while a safe spade
+    // continuation keeps the chance alive at no cost.
+    if (a.ddLoss !== b.ddLoss) {
+      const safer = a.ddLoss < b.ddLoss ? a : b;
+      if (safer.practical.practicalValue > 0)
+        return safer === a ? -1 : 1;
+    }
     // Compare equally DD-effective cards across layouts that are plausible from
     // the acting player's perspective. Never let imperfect-information scoring
     // excuse an actual-deal DD loss.
@@ -1179,7 +1217,14 @@ const P = () => BP;
   }
 
   function selectAdversaryCard(dds, state, userSeats, declarer) {
-    const { SUITS, IVAL, toDealPbn, cloneState, applyCard, sideOf } = P();
+    const { SUITS, IVAL, toDealPbn, cloneState, applyCard, sideOf, partner } = P();
+
+    // The computer is defending here, so the side to avoid helping (and to try
+    // to trap) is the declaring side — declarer AND dummy. The caller's
+    // `userSeats` is only the human's clickable seat(s) (e.g. just the declarer
+    // in a Test Your Play problem), which omits dummy and would blind the guard
+    // rules to dummy's holdings. Mirror selectPartnerCard's `declarerSeats`.
+    const oppSeats = new Set([declarer, partner(declarer)]);
 
     const ft = dds.SolveBoardPBN(toDealPbn(state), -1, 3, 0);
     let bestScore = -Infinity;
@@ -1223,18 +1268,18 @@ const P = () => BP;
     const metadata = cands.map(cand => ({
       card: cand,
       ddLoss: cand.ddLoss,
-      penalty: ipsPenalty(state, cand, userSeats, declarer)
-        + (playsUnnecessaryHonor(state, cand, userSeats, suitHasNonHonorCand) ? 1 : 0)
-        + (playsAboveBottomOfSequence(state, cand, userSeats) ? 1 : 0)
-        + (playsBelowThirdHandHigh(state, cand, userSeats) ? 1 : 0)
-        + (missesRequiredHonorCover(state, cand, userSeats) ? 1 : 0),
+      penalty: ipsPenalty(state, cand, oppSeats, declarer)
+        + (playsUnnecessaryHonor(state, cand, oppSeats, suitHasNonHonorCand) ? 1 : 0)
+        + (playsAboveBottomOfSequence(state, cand, oppSeats) ? 1 : 0)
+        + (playsBelowThirdHandHigh(state, cand, oppSeats) ? 1 : 0)
+        + (missesRequiredHonorCover(state, cand, oppSeats) ? 1 : 0),
       cardingPenalty: cardingPenalty(state, cand, cands, declarer),
       suitPreferenceReturn: requestedSuitFromLastRuff(state),
       winsTrick: winsCurrentTrick(state, cand),
       sideWinsTrick: sideWinsCurrentTrick(state, cand),
       winsSettingTrick: winsSettingTrick(state, cand, declarer),
       winsThenSettingRuff: winsThenGivesSettingRuff(state, cand, declarer),
-      ttpGain: userTtpGain(state, cand, userSeats),
+      ttpGain: userTtpGain(state, cand, oppSeats),
       belief: beliefByCard.get(cardKey(cand)),
     }));
     const minPenalty = Math.min(...metadata.map(entry => entry.penalty));
@@ -1247,7 +1292,9 @@ const P = () => BP;
     function practicalFor(cand, depth) {
       const clone = cloneState(state);
       applyCard(clone, { suit: cand.suit, rank: cand.rank });
-      const ctx = makeSearchContext(dds, userSeats);
+      // The trap search models mistakes by the declaring side (which plays
+      // dummy too), so its decision seats are oppSeats, not just the human seat.
+      const ctx = makeSearchContext(dds, oppSeats);
       const hasUserDecision = advanceToUser(ctx, clone);
       const practical = hasUserDecision
         ? evaluateUserDecision(ctx, clone, depth)
@@ -1319,7 +1366,19 @@ const P = () => BP;
         userOptions: e.practical.options,
       })),
     };
-    if (globalThis.BP_IPS_DEBUG) console.table(lastDecision.candidates);
+    if (globalThis.BP_IPS_DEBUG) {
+      console.log('[IPS] adversary decision', {
+        turn: state.turn, declarer, dummy: partner(declarer),
+        userSeats: [...userSeats], oppSeats: [...oppSeats],
+        contractLevel, nsTricks: state.nsTricks, ewTricks: state.ewTricks,
+        defenderTricks, ddBestScore: bestScore, tricksNeededToSet,
+        perfectDefenseCanSet, allowedDdLoss,
+        deal: toDealPbn(state).remainCards,
+        trick: state.trick.map(c => `${c.seat}:${c.suit}${c.rank}`).join(' '),
+        selected: chosen.card.suit + chosen.card.rank,
+      });
+      console.table(lastDecision.candidates);
+    }
     return { suit: chosen.card.suit, rank: chosen.card.rank, score: chosen.card.ddScore };
   }
 

@@ -10,6 +10,6 @@
   },
   "files": ["index.js", "src", "dds"],
   "scripts": {
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs && node test/cases.mjs"
   }
 }

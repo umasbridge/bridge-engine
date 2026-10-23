@@ -1,0 +1,186 @@
+// Regression positions: specific deals where the computer once chose a wrong
+// or suboptimal card. Each case replays a known auction/play up to a decision
+// point and asserts the engine's card. Add a case BEFORE changing a rule so an
+// improvement cannot silently undo an earlier one (see CLAUDE.md).
+
+import assert from 'node:assert/strict';
+import { initPlay, applyCard, loadSolver, selectCard } from '../index.js';
+
+const dds = await loadSolver();
+
+// Build a play state, replay `plays` (each "SEAT SUIT RANK"), and return it
+// positioned at the next seat to act.
+function setup({ hands, leader, trump, declarer, contractLevel, contractDoubled, plays }) {
+  const state = initPlay({ hands, leader, trump, declarer, contractLevel, contractDoubled });
+  for (const mv of plays) {
+    const [seat, suit, rank] = mv.split(' ');
+    assert.equal(state.turn, seat, `expected ${seat} to play but turn is ${state.turn} (at "${mv}")`);
+    applyCard(state, { suit, rank });
+  }
+  return state;
+}
+
+let failures = 0;
+function check(name, actual, predicate, expectation) {
+  const ok = predicate(actual);
+  const got = `${actual.suit}${actual.rank}`;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}  (engine played ${got}; expected ${expectation})`);
+  if (!ok) failures++;
+}
+
+// ── Problem 21 — The Bridge World, Test Your Play (Rubens & Lukacs) ──────────
+// 6S by South, West leads D8. Declarer runs trumps for a squeeze. East holds
+// HJT84, the sole guard stopping dummy's HA963 (NS have HAK9632). East must NOT
+// discard a heart — doing so hands declarer the 12th trick immediately. A
+// diamond discard (from QJT96) is safe. The app passes userSeats=[direction],
+// i.e. just the declarer seat; the defender guard rules must still see dummy.
+{
+  const hands = {
+    N: { S:['K','8','7','6'], H:['A','9','6','3'], D:['A','K','3'],         C:['A','7'] },
+    E: { S:['4'],             H:['J','T','8','4'], D:['Q','J','T','9','6'], C:['Q','9','4'] },
+    S: { S:['A','Q','J','T','9','3'], H:['K','2'], D:['7','5','4'],         C:['8','6'] },
+    W: { S:['5','2'],         H:['Q','7','5'],     D:['8','2'],             C:['K','J','T','5','3','2'] },
+  };
+  const state = setup({
+    hands, leader: 'W', trump: 'S', declarer: 'S', contractLevel: 6, contractDoubled: false,
+    plays: [
+      'W D 8', 'N D A', 'E D 6', 'S D 4',   // T1 diamond to dummy's ace
+      'N S 6', 'E S 4', 'S S A', 'W S 5',   // T2 trumps
+      'S S Q', 'W S 2', 'N S 7', 'E C 4',   // T3 trumps, East sheds a club
+      'S S 3', 'W C 2', 'N S K', 'E C 9',   // T4 dummy wins last defender trump
+      'N S 8',                              // T5 squeeze card led; East to discard
+    ],
+  });
+  // The app calls selectCard with just the declarer's seat.
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('P21 East must not bare the heart guard', card, c => c.suit !== 'H', 'a non-heart (diamond)');
+}
+
+// ── Problem 10 — The Bridge World, Test Your Play (board 10/114) ─────────────
+// 4S by West. Dummy (East) leads S2 at trick 2; South is SECOND hand holding
+// SA98. All three spades are DD-equal (contract makes either way), but ducking
+// low leaves West a losing guess — only SK drops North's singleton SQ; SJ or a
+// low spade lets the contract fail. Rising with SA removes the guess. So South
+// must duck: among DD-equal cards, prefer the one that gives declarer a losing
+// option. (The sideWinsTrick tiebreak must not grab a trick the Ace wins
+// anyway at the cost of that trap.)
+{
+  const hands = {
+    N: { S:['Q'],              H:['K','Q','J','8','7'], D:['Q','J','9'],     C:['Q','T','9','5'] },
+    E: { S:['T','7','3','2'],  H:['A','6','5'],         D:['A','7','5','3'], C:['K','8'] },
+    S: { S:['A','9','8'],      H:['2'],                 D:['T','8','6','4'], C:['7','6','4','3','2'] },
+    W: { S:['K','J','6','5','4'], H:['T','9','4','3'],   D:['K','2'],        C:['A','J'] },
+  };
+  const state = setup({
+    hands, leader: 'N', trump: 'S', declarer: 'W', contractLevel: 4, contractDoubled: false,
+    plays: [
+      'N H K', 'E H A', 'S H 2', 'W H 3',   // T1 HK lead, dummy's ace wins
+      'E S 2',                              // T2 dummy leads S2; South 2nd hand
+    ],
+  });
+  const card = selectCard(dds, state, new Set(['W']), 'W');
+  check('P10 South must duck, not rise with SA (2nd hand)', card,
+    c => c.suit === 'S' && c.rank !== 'A', 'a low spade (S9/S8)');
+}
+
+// ── Problem 13 — The Bridge World, Test Your Play (board 13/114) ─────────────
+// 3NT by West (cold DD). North leads SJ, West ducks (S5), North wins trick 1
+// and is on lead at trick 2. The contract can't be set with best defense, so
+// the engine is willing to "swindle" (concede a DD trick to create a chance).
+// But leading a diamond (D8) opens West's DAQJ tenace — it concedes a trick
+// (ddLoss 1) while safe non-diamond continuations already keep a practical
+// chance. A conceding swindle is only justified when the safe lines offer no
+// chance of their own, so North must not break diamonds here.
+{
+  const hands = {
+    N: { S:['K','J','T','9','2'], H:['7'],                 D:['K','8','5','3'], C:['K','6','5'] },
+    E: { S:['8','6'],             H:['A','K','J','4','3'], D:['6','4','2'],     C:['J','T','4'] },
+    S: { S:['7','4','3'],         H:['Q','8','6','2'],     D:['T','9','7'],     C:['Q','8','7'] },
+    W: { S:['A','Q','5'],         H:['T','9','5'],         D:['A','Q','J'],     C:['A','9','3','2'] },
+  };
+  const state = setup({
+    hands, leader: 'N', trump: null, declarer: 'W', contractLevel: 3, contractDoubled: false,
+    plays: [ 'N S J', 'E S 6', 'S S 3', 'W S 5' ],   // T1: SJ lead, West ducks, North wins
+  });
+  const card = selectCard(dds, state, new Set(['W']), 'W');
+  check('P13 North must not break diamonds into DAQJ (bad swindle)', card,
+    c => c.suit !== 'D', 'a non-diamond (spade continuation)');
+}
+
+// ── Problem 16 — The Bridge World, Test Your Play (board 16/114) ─────────────
+// 4D by West (makes double-dummy). Trick 9, East leads CJ; South is void in
+// clubs holding T7 / A / T6. All plays are DD-equal, but ruffing low (D6) is a
+// trump-promotion try: West must find the non-overruff to make it, so ruffing
+// gives declarer more chances to go wrong than discarding the HA. The engine
+// once treated the trump ruff as a suit-abandoning "discard" and penalised it;
+// a trump ruff must not trip the length/guard discard rules. South must ruff,
+// not discard its ace. (Live deal captured from the engine's [IPS] debug line.)
+{
+  const hands = {
+    N: { S:['A','J','9','4'], H:['Q'], D:[],         C:[] },
+    E: { S:['K','8','3','2'], H:[],    D:[],         C:['J'] },  // CJ led at trick 9
+    S: { S:['T','7'],         H:['A'], D:['T','6'],  C:[] },
+    W: { S:['Q','6','5'],     H:[],    D:['J','4'],  C:[] },
+  };
+  const state = setup({
+    hands, leader: 'E', trump: 'D', declarer: 'W', contractLevel: 4, contractDoubled: false,
+    plays: [ 'E C J' ],
+  });
+  state.nsTricks = 1; state.ewTricks = 7;   // Decl 7 / Def 1 as in the live game
+  const card = selectCard(dds, state, new Set(['W','E']), 'W');
+  check('P16 South must ruff the CJ, not discard the HA', card,
+    c => c.suit === 'D', 'a diamond ruff (D6)');
+}
+
+// ── Problem 17 — The Bridge World, Test Your Play (board 17/114) ─────────────
+// 4H by West. On a diamond trick (W leads D7, N D3, dummy East plays DQ) South
+// is 4th hand with DA1042 and must WIN the queen with the ace — ducking lets
+// declarer's DQ score. All plays are DD-equal, but capturing the honor is the
+// practical play. The engine once penalised DA via promotesUserCard (the ace
+// "promotes" declarer's DK), which excluded it from the practical search and
+// made South duck. Capturing a trick-winning honor is purposeful, not a
+// gratuitous promotion. (Live deal from the engine's [IPS] debug line.)
+{
+  const hands = {
+    N: { S:['Q','J','8','6','2'], H:['3'],             D:['J','9','3'],     C:['Q'] },
+    E: { S:['9'],                 H:['K','T','2'],      D:['Q','6','5'],     C:['7','6','4'] },
+    S: { S:['T'],                 H:['J','9','4'],      D:['A','T','4','2'], C:['K','J'] },
+    W: { S:['A','4'],             H:['A','Q','8','7','6'], D:['K','8','7'],  C:[] },
+  };
+  const state = setup({
+    hands, leader: 'W', trump: 'H', declarer: 'W', contractLevel: 4, contractDoubled: false,
+    plays: [ 'W D 7', 'N D 3', 'E D Q' ],   // dummy plays the queen; South to play 4th
+  });
+  state.nsTricks = 1; state.ewTricks = 3;
+  const card = selectCard(dds, state, new Set(['W','E']), 'W');
+  check('P17 South must win dummy\'s DQ with the DA', card,
+    c => c.suit === 'D' && c.rank === 'A', 'the DA');
+}
+
+// ── Problem 17b — same board, later: South on lead ──────────────────────────
+// 4H by West. After winning the DA, South (HJ94 / DT4 / CKJ) is on lead. All
+// leads are DD-equal, but "returning" a heart (H4) runs into West's AQ876 and
+// gives declarer the trick with no counterplay, while a diamond/club lead poses
+// declarer a real problem. The engine once preferred H4 because sampled-world
+// belief outranked the practical trap on LEADS (the trap preference was gated
+// to mid-trick only). Among DD-equal cards, a lead that makes declarer guess
+// beats one that concedes — on leads as well as during a trick.
+{
+  const hands = {
+    N: { S:['Q','J','8'], H:['3'],               D:['J','9'], C:['Q'] },
+    E: { S:[],            H:['K','T','2'],        D:['6'],     C:['7','6','4'] },
+    S: { S:[],            H:['J','9','4'],        D:['T','4'], C:['K','J'] },
+    W: { S:[],            H:['A','Q','8','7','6'],D:['K','8'], C:[] },
+  };
+  const state = setup({
+    hands, leader: 'S', trump: 'H', declarer: 'W', contractLevel: 4, contractDoubled: false,
+    plays: [],
+  });
+  state.nsTricks = 3; state.ewTricks = 3;
+  const card = selectCard(dds, state, new Set(['W','E']), 'W');
+  check('P17b South must not return a heart into AQ876 on lead', card,
+    c => c.suit !== 'H', 'a non-heart lead (D4/CK/CJ)');
+}
+
+console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
+process.exit(failures ? 1 : 0);
