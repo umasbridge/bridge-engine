@@ -558,6 +558,25 @@ const P = () => BP;
     return requestedSuit ? (card.suit === requestedSuit ? rankPenalty : 2) : rankPenalty;
   }
 
+  // True when the card is a lead of a side suit that partner is void in and
+  // can ruff.
+  function givesPartnerRuff(state, card) {
+    if (!state.trump || state.trick.length || card.suit === state.trump) return false;
+    const mate = P().partner(state.turn);
+    return !(state.remaining?.[mate]?.[card.suit] || []).length
+      && (state.remaining?.[mate]?.[state.trump] || []).length > 0;
+  }
+
+  // True when `seat` holds the highest card still out in `suit`.
+  function holdsTopCard(state, seat, suit) {
+    const { RVAL, SEATS } = P();
+    const mine = state.remaining?.[seat]?.[suit] || [];
+    if (!mine.length) return false;
+    const myTop = Math.max(...mine.map(rank => RVAL[rank]));
+    return SEATS.every(other => other === seat
+      || (state.remaining?.[other]?.[suit] || []).every(rank => RVAL[rank] < myTop));
+  }
+
   // Returns null when this is not a suit-preference situation. Otherwise low
   // asks for the lower-ranking remaining side suit and high for the higher,
   // independent of STD/UDCA.
@@ -576,6 +595,12 @@ const P = () => BP;
       .filter(suit => suit !== state.trump && suit !== signalSuit);
     if (sideSuits.length < 2) return null;
     const lowerSuit = sideSuits[0], higherSuit = sideSuits[sideSuits.length - 1];
+    // A sure entry (the top card left in the suit) is what partner needs to
+    // know about: it lets him put us back in for another ruff (Kantar
+    // Defense #61: give the ruff with the D7, asking for a heart to the HA).
+    const entryLower = holdsTopCard(state, state.turn, lowerSuit);
+    const entryHigher = holdsTopCard(state, state.turn, higherSuit);
+    if (entryLower !== entryHigher) return extremePenalty(card, peers, entryLower);
     const likesLower = likesSuit(state, state.turn, lowerSuit);
     const likesHigher = likesSuit(state, state.turn, higherSuit);
     if (likesLower === likesHigher) return null; // no unambiguous preference
@@ -638,6 +663,12 @@ const P = () => BP;
       const honorSignalPenalty = RVAL[card.rank] >= RVAL.T
         && peers.some(peer => peer.suit === ledSuit && RVAL[peer.rank] < RVAL.T)
         ? 2 : 0;
+      // High-low from four or more spot cards starts with the second highest,
+      // keeping the top spot (Kantar Defense #44: S5 from 9542).
+      const spots = peers.filter(peer => peer.suit === ledSuit && RVAL[peer.rank] < RVAL.T)
+        .map(peer => peer.rankVal).sort((x, y) => y - x);
+      if (!preferLow && even && spots.length >= 4 && prior === 0)
+        return honorSignalPenalty + (card.rankVal === spots[1] ? 0 : 1);
       return honorSignalPenalty + extremePenalty(card, peers, preferLow);
     }
     return 0;
@@ -789,7 +820,12 @@ const P = () => BP;
     maxSolvesPerCandidate: 12,
     maxOptimalBranches: 2,
     maxDeepCandidates: 4,
-    maxSwindleDdLoss: 1,
+    // Conceding a DD trick for a speculative declarer trap: disabled. In the
+    // book corpus every such swindle was wrong (9 dd-decisive cases, e.g.
+    // Kantar TYP #5: cash the CA rather than lead a spade), because the trap
+    // search over-counts declarer "mistakes". Re-enable only with a trap
+    // measure that models what a real declarer would do.
+    maxSwindleDdLoss: 0,
   });
 
   // Small, deterministic imperfect-information sample. One DDS call scores
@@ -1332,6 +1368,9 @@ const P = () => BP;
     const metadata = cands.map(cand => ({
       card: cand,
       ddLoss: cand.ddLoss,
+      // Leading a suit for partner to ruff: the card's rank is a suit-
+      // preference signal, not a play to the trick, so the honour/promotion
+      // rules don't apply (A Great Deal 2.10: give the ruff with the HT).
       penalty: ipsPenalty(state, cand, oppSeats, declarer)
         + (playsUnnecessaryHonor(state, cand, oppSeats, suitHasNonHonorCand) ? 1 : 0)
         + (playsAboveBottomOfSequence(state, cand, oppSeats) ? 1 : 0)
@@ -1346,6 +1385,19 @@ const P = () => BP;
       ttpGain: userTtpGain(state, cand, oppSeats),
       belief: beliefByCard.get(cardKey(cand)),
     }));
+    // Leading a suit for partner to ruff: the card's rank is a suit-
+    // preference signal, not a play to the trick, so all cards of that suit
+    // carry the suit's lowest penalty (A Great Deal 2.10: give the ruff with
+    // the HT). Comparisons with other suits are unchanged.
+    const ruffSuitMin = new Map();
+    for (const entry of metadata)
+      if (givesPartnerRuff(state, entry.card))
+        ruffSuitMin.set(entry.card.suit, Math.min(entry.penalty,
+          ruffSuitMin.get(entry.card.suit) ?? Infinity));
+    for (const entry of metadata)
+      if (ruffSuitMin.has(entry.card.suit) && givesPartnerRuff(state, entry.card))
+        entry.penalty = ruffSuitMin.get(entry.card.suit);
+
     // Declarer's single-dummy chances after each DD-best class (see
     // declarerSuccessRate). Only needed when DD says the contract makes:
     // otherwise the DD-best cards already beat it.
@@ -1407,6 +1459,30 @@ const P = () => BP;
       ...entry,
       ...(searchByClass.get(entry.card.classIndex) || noPractical),
     }));
+
+    // Spot cards of one suit that DD rates the same are strategically alike:
+    // the trap search and belief sampling differ between them only by noise,
+    // so they share the group's best values and signals decide (A Great Deal
+    // 4.9: return the H3 as suit preference, not the H9). declarerRate is kept
+    // per card: it does see a spot card's rank matter (keeping an exit card).
+    const spotGroups = new Map();
+    for (const e of evaluations) {
+      if (e.card.rankVal >= 10) continue;
+      const key = e.card.suit + ':' + e.card.ddScore;
+      if (!spotGroups.has(key)) spotGroups.set(key, []);
+      spotGroups.get(key).push(e);
+    }
+    for (const group of spotGroups.values()) {
+      if (group.length < 2) continue;
+      const bestPractical = group.reduce((x, y) =>
+        y.practical.practicalValue > x.practical.practicalValue
+        || (y.practical.practicalValue === x.practical.practicalValue
+            && y.practical.trapCount > x.practical.trapCount) ? y : x).practical;
+      const bestBelief = group.reduce((x, y) =>
+        y.belief.expected > x.belief.expected
+        || (y.belief.expected === x.belief.expected && y.belief.worst > x.belief.worst) ? y : x).belief;
+      for (const e of group) { e.practical = bestPractical; e.belief = bestBelief; }
+    }
 
     evaluations.sort((a, b) => compareEvaluations(a, b, isDiscardTurn, state.trick.length > 0));
     const chosen = evaluations[0];

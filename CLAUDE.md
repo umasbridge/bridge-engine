@@ -16,7 +16,7 @@ in node and in the browser. The goal of this repo is to make the computer an exp
 | `index.js` | Re-exports everything |
 | `test/smoke.mjs` | `npm test`: plays known deals and checks the engine's cards |
 | `test/cases.mjs` | Regression positions where the engine once went wrong |
-| `test/book.mjs` | Book-problem defence corpus: the book line of declarer-play problems (Rubens & Lukacs, etc., from bsd-problems' `bp_problems`) up to a defensive decision. Deals and plays only, no book prose. `known: true` = not solved yet |
+| `test/book.mjs` + `test/book-cases.json` | `npm run test:book` (~80s). Book-problem defence corpus (~950 positions from bsd-problems' `bp_problems`: defence problems, plus defensive moments in declarer-play problems). Deals, plays and own-words notes only, no book prose. Runs with STD carding (the books' agreement). Results by `ddClass` (dd-decisive / dd-equal / dd-contrary); `known: true` = not solved yet. `BOOK_FILTER=…`, `BOOK_VERBOSE=1`, `BOOK_REFLAG=1` (rewrite known flags after an engine change; check the FAIL list first) |
 
 ## How selectCard decides
 
