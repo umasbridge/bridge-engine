@@ -21,11 +21,14 @@ function setup({ hands, leader, trump, declarer, contractLevel, contractDoubled,
 }
 
 let failures = 0;
-function check(name, actual, predicate, expectation) {
+// `known: true` marks a target the engine does not meet yet: it is reported
+// (KNOWN, or FIXED once it passes) but does not fail the run.
+function check(name, actual, predicate, expectation, { known = false } = {}) {
   const ok = predicate(actual);
   const got = `${actual.suit}${actual.rank}`;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}  (engine played ${got}; expected ${expectation})`);
-  if (!ok) failures++;
+  const tag = ok ? (known ? 'FIXED' : 'ok  ') : (known ? 'KNOWN' : 'FAIL');
+  console.log(`${tag} ${name}  (engine played ${got}; expected ${expectation})`);
+  if (!ok && !known) failures++;
 }
 
 // ── Problem 21 — The Bridge World, Test Your Play (Rubens & Lukacs) ──────────
@@ -180,6 +183,60 @@ function check(name, actual, predicate, expectation) {
   const card = selectCard(dds, state, new Set(['W','E']), 'W');
   check('P17b South must not return a heart into AQ876 on lead', card,
     c => c.suit !== 'H', 'a non-heart lead (D4/CK/CJ)');
+}
+
+// ── Problem 54 — 4S by South, West leads S9 ─────────────────────────────────
+// Declarer draws trumps and leads a club; West wins the C9 and must return.
+// The contract is cold with best play, and every lead keeps it cold. But a
+// diamond (into DA103 opposite DQ5) also concedes an extra DD trick. Its only
+// "trap" (dummy rising with DQ) just wins that trick back, so it is a swindle
+// that can never gain. The book's defense is a second club (a diamond resolves
+// declarer's diamond problem; a heart sets up dummy's heart for a discard).
+{
+  const hands = {
+    N: { S:['K','4','3','2'], H:['K','J','4','3'], D:['Q','5','2'],     C:['8','6'] },
+    E: { S:['7','6'],         H:['Q','T','9','7'], D:['K','6','4'],     C:['A','Q','T','7'] },
+    S: { S:['A','Q','J','T','8','5'], H:['A','5','2'], D:['A','T','3'], C:['2'] },
+    W: { S:['9'],             H:['8','6'],         D:['J','9','8','7'], C:['K','J','9','5','4','3'] },
+  };
+  const state = setup({
+    hands, leader: 'W', trump: 'S', declarer: 'S', contractLevel: 4, contractDoubled: false,
+    plays: [
+      'W S 9', 'N S 2', 'E S 7', 'S S A',   // T1 trump lead
+      'S S Q', 'W C 3', 'N S 3', 'E S 6',   // T2 trumps drawn
+      'S C 2', 'W C 9', 'N C 6', 'E C 7',   // T3 club; West wins and must return
+    ],
+  });
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('P54 West must return a club, not break diamonds', card,
+    c => c.suit === 'C', 'a club');
+}
+
+// ── Problem 54b — same deal: East third hand on West's D8 ───────────────────
+// If West does lead D8 (dummy D2), all of East's diamonds are DD-equal. Third
+// hand high (DK) is the expected card; ducking lets declarer score the DT
+// cheaply. KNOWN failure: the engine plays D4 (the DK "promotes" dummy's DQ,
+// the duck breaks third-hand-high, and ttpGain breaks the tie). Target of the
+// search-first ranking (search → rules → signals) being built on a branch.
+{
+  const hands = {
+    N: { S:['K','4','3','2'], H:['K','J','4','3'], D:['Q','5','2'],     C:['8','6'] },
+    E: { S:['7','6'],         H:['Q','T','9','7'], D:['K','6','4'],     C:['A','Q','T','7'] },
+    S: { S:['A','Q','J','T','8','5'], H:['A','5','2'], D:['A','T','3'], C:['2'] },
+    W: { S:['9'],             H:['8','6'],         D:['J','9','8','7'], C:['K','J','9','5','4','3'] },
+  };
+  const state = setup({
+    hands, leader: 'W', trump: 'S', declarer: 'S', contractLevel: 4, contractDoubled: false,
+    plays: [
+      'W S 9', 'N S 2', 'E S 7', 'S S A',
+      'S S Q', 'W C 3', 'N S 3', 'E S 6',
+      'S C 2', 'W C 9', 'N C 6', 'E C 7',
+      'W D 8', 'N D 2',                     // East third hand
+    ],
+  });
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('P54b East plays third hand high (DK) on the D8', card,
+    c => c.suit === 'D' && c.rank === 'K', 'the DK', { known: true });
 }
 
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');

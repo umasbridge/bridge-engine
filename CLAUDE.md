@@ -15,6 +15,8 @@ in node and in the browser. The goal of this repo is to make the computer an exp
 | `dds/` | Emscripten build of Bo Haglund's DDS (wasm embedded in `dds.js`). Don't edit. |
 | `index.js` | Re-exports everything |
 | `test/smoke.mjs` | `npm test`: plays known deals and checks the engine's cards |
+| `test/cases.mjs` | Regression positions where the engine once went wrong |
+| `test/book.mjs` | Book-problem defence corpus: the book line of declarer-play problems (Rubens & Lukacs, etc., from bsd-problems' `bp_problems`) up to a defensive decision. Deals and plays only, no book prose. `known: true` = not solved yet |
 
 ## How selectCard decides
 
@@ -24,7 +26,11 @@ in node and in the browser. The goal of this repo is to make the computer an exp
 - Candidates come from DDS future-tricks scores (`dds.SolveBoardPBN`); mostly the DD-optimal cards,
   and each `select*Card` builds its own list. They're ranked by the sort in each `select*Card`:
   setting trick → side wins trick → hard penalties (the IPS rules: `promotesUserCard`,
-  `playsUnnecessaryHonor`, `playsBelowThirdHandHigh`, `missesRequiredHonorCover`, …) → TTP gain
+  `playsUnnecessaryHonor`, `playsBelowThirdHandHigh`, `missesRequiredHonorCover`, …)
+  → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal cards, the one after
+  which the contract makes double-dummy in fewer of the layouts declarer must consider)
+  → practical trap search (`evaluateUserDecision`; discards that decline an obvious winning
+  ruff don't count as declarer mistakes) → TTP gain
   → carding (`cardingPenalty`: UDCA/STD attitude, count, suit preference) → sampled-world belief
   (`sampleHiddenWorlds` + `evaluateBeliefCandidates`; see `BELIEF_CONFIG`).
 - Rules reach game functions through `P()` (the `BP` object). They were adapted from the old

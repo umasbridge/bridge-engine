@@ -942,6 +942,40 @@ const P = () => BP;
     }));
   }
 
+  // How easy does a defensive card leave declarer's task? After the card,
+  // sample the hidden defender hands from DECLARER's point of view and count
+  // the layouts where the contract still makes double-dummy. Declarer cannot
+  // see the defenders' cards, so a card after which the contract makes in
+  // every layout he must consider leaves him nothing to get wrong, while one
+  // that makes only in some layouts forces him to guess or find a squeeze.
+  // SSQ 27: after a heart return dummy ruffs and the slam makes everywhere;
+  // after the trump return it makes only where the squeeze or a break works.
+  const DECLARER_VIEW_CONFIG = Object.freeze({ worlds: 16 });
+
+  function declarerSuccessRate(dds, state, card, declarer) {
+    const { cloneState, applyCard, toDealPbn, sideOf } = P();
+    const after = cloneState(state);
+    applyCard(after, card);
+    if (isComplete(after) || after.contractLevel == null) return null;
+    const declSide = sideOf(declarer);
+    const target = after.contractLevel + 6;
+    const worlds = sampleHiddenWorlds(after, declarer, DECLARER_VIEW_CONFIG.worlds);
+    let makes = 0;
+    for (const world of worlds) {
+      // mode 1: always search (mode 0 returns -2 when only one card is legal).
+      const ft = dds.SolveBoardPBN(toDealPbn(world), -1, 3, 1);
+      if (!ft || !ft.cards) continue;
+      // Best score for the side to move, as a declarer trick total.
+      let best = -Infinity;
+      for (let i = 0; i < ft.cards; i++) if (ft.score[i] > best) best = ft.score[i];
+      const declWon = declSide === 'NS' ? world.nsTricks : world.ewTricks;
+      const defWon = declSide === 'NS' ? world.ewTricks : world.nsTricks;
+      const total = sideOf(world.turn) === declSide ? declWon + best : 13 - (defWon + best);
+      if (total >= target) makes++;
+    }
+    return worlds.length ? makes / worlds.length : null;
+  }
+
   let lastDecision = null;
 
   function expandFutureTricks(ft) {
@@ -1042,6 +1076,7 @@ const P = () => BP;
       ? options.filter(option => option.suit === state.trump)
       : [];
     let ruffs = [];
+    let noRealisticDiscard = () => false;
     if (trumpOptions.length) {
       const lowRuff = trumpOptions.reduce((a, b) => a.rankVal < b.rankVal ? a : b);
       const safeRuffs = trumpOptions
@@ -1050,6 +1085,26 @@ const P = () => BP;
       ruffs = safeRuffs.length && safeRuffs[0] !== lowRuff
         ? [lowRuff, safeRuffs[0]]
         : [lowRuff];
+
+      // Declining a winning ruff is not a realistic mistake when nobody else
+      // on the side can take the trick: a human ruffs. Counting the discard as
+      // a "trap" made returns that simply hand declarer a ruff look tricky
+      // (SSQ 27: a heart return lets dummy ruff; RL 68: a club return gives
+      // declarer a ruff and an entry). Discards stay plausible when partner is
+      // already winning or can still ruff later in the trick.
+      const { partner } = P();
+      const mate = partner(state.turn);
+      const mateWinning = partnerIsWinning(state.trick, mate, state.trump);
+      const matePlaysLater = !state.trick.some(card => card.seat === mate);
+      const mateCanRuff = matePlaysLater
+        && !(state.remaining[mate]?.[ledSuit] || []).length
+        && (state.remaining[mate]?.[state.trump] || []).length > 0;
+      if (safeRuffs.length && !mateWinning && !mateCanRuff) {
+        // Only the discards that do worse than ruffing are dropped: when a
+        // discard is right (declining to overruff, P16) it stays a choice.
+        const bestRuff = Math.max(...ruffs.map(option => option.score));
+        noRealisticDiscard = option => option.score < bestRuff;
+      }
     }
 
     // On an ordinary discard, represent each possible side suit by its lowest available card.
@@ -1058,6 +1113,7 @@ const P = () => BP;
     const lowestBySuit = new Map();
     for (const option of options) {
       if (state.trump && option.suit === state.trump) continue;
+      if (noRealisticDiscard(option)) continue;
       const prior = lowestBySuit.get(option.suit);
       if (!prior || option.rankVal < prior.rankVal) lowestBySuit.set(option.suit, option);
     }
@@ -1094,14 +1150,17 @@ const P = () => BP;
     const optimal = [];
 
     for (const option of options) {
-      const loss = Math.max(0, bestScore - option.score);
+      const rawLoss = Math.max(0, bestScore - option.score);
+      // Under a swindle, a "mistake" that merely returns the conceded trick
+      // leaves the defense no better off than the safe line: not a trap.
+      const loss = Math.max(0, rawLoss - (ctx.concession || 0));
       const trapValue = loss > 0
         ? 1 + (loss - 1) * PRACTICAL_CONFIG.lossStepValue
         : 0;
       if (loss > 0) {
         trapCount++;
         immediateValue += trapValue;
-      } else {
+      } else if (rawLoss === 0) {
         optimal.push(option);
       }
       details.push({ card: option.suit + option.rank, ddScore: option.score, loss, trapValue });
@@ -1145,6 +1204,11 @@ const P = () => BP;
     if (a.winsSettingTrick !== b.winsSettingTrick)
       return a.winsSettingTrick ? -1 : 1;
     if (a.penalty !== b.penalty) return a.penalty - b.penalty;
+    // Among DD-equal cards, the one that leaves declarer the worse chances
+    // from his own point of view wins (declarerSuccessRate).
+    if (a.ddLoss === b.ddLoss && a.declarerRate != null && b.declarerRate != null
+        && a.declarerRate !== b.declarerRate)
+      return a.declarerRate - b.declarerRate;
     // Among DD-equal cards, prefer the one that gives the declaring side a
     // losing option (a "trap"). When DD says the same tricks are available
     // either way (the ddLoss check above already prevents surrendering a real
@@ -1282,6 +1346,19 @@ const P = () => BP;
       ttpGain: userTtpGain(state, cand, oppSeats),
       belief: beliefByCard.get(cardKey(cand)),
     }));
+    // Declarer's single-dummy chances after each DD-best class (see
+    // declarerSuccessRate). Only needed when DD says the contract makes:
+    // otherwise the DD-best cards already beat it.
+    if (contractLevel != null && !perfectDefenseCanSet) {
+      const rateByClass = new Map();
+      for (const entry of metadata) {
+        if (entry.ddLoss !== 0) continue;
+        const k = entry.card.classIndex;
+        if (!rateByClass.has(k))
+          rateByClass.set(k, declarerSuccessRate(dds, state, entry.card, declarer));
+        entry.declarerRate = rateByClass.get(k);
+      }
+    }
     const minPenalty = Math.min(...metadata.map(entry => entry.penalty));
     const representatives = new Map();
     for (const entry of metadata) {
@@ -1295,6 +1372,9 @@ const P = () => BP;
       // The trap search models mistakes by the declaring side (which plays
       // dummy too), so its decision seats are oppSeats, not just the human seat.
       const ctx = makeSearchContext(dds, oppSeats);
+      // A swindle concedes ddLoss tricks up front; a later declarer mistake
+      // only gains for the defense if it loses MORE than that (Problem 54).
+      ctx.concession = cand.ddLoss;
       const hasUserDecision = advanceToUser(ctx, clone);
       const practical = hasUserDecision
         ? evaluateUserDecision(ctx, clone, depth)
@@ -1352,6 +1432,7 @@ const P = () => BP;
         winsSettingTrick: e.winsSettingTrick,
         winsThenSettingRuff: e.winsThenSettingRuff,
         ttpGain: e.ttpGain,
+        declarerRate: e.declarerRate,
         beliefExpected: e.belief.expected,
         beliefWorst: e.belief.worst,
         beliefScores: e.belief.scores,
