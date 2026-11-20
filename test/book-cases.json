@@ -1899,8 +1899,9 @@
     "H3"
    ]
   },
-  "note": "return the lower heart as suit preference for clubs",
-  "ddClass": "dd-equal"
+  "note": "return the lower heart as suit preference for clubs (NT return: the agreed return count, higher from two, gives H5; the book signals suit preference)",
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "f5ce577a-7d45-417b-8f70-5926f4a86543",
@@ -5232,8 +5233,7 @@
    ]
   },
   "note": "suit preference card when no continuation is wanted",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "ab375de7-cdb2-4584-ab2c-05e038dd83ff",
@@ -5865,8 +5865,7 @@
    ]
   },
   "note": "return original fourth best to give partner the count",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "dbc9fa9f-2369-4313-bff9-5fed0897af51",
@@ -10229,8 +10228,7 @@
    ]
   },
   "note": "return the lowest heart as a suit-preference signal for the club entry",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "2dc5b36b-83a3-4964-8e1b-8b71f6678e54",
@@ -16441,8 +16439,7 @@
    ]
   },
   "note": "Returning partner's suit with two left, return the higher",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "7c427ba7-638f-400e-b671-5bd1433daf4a",

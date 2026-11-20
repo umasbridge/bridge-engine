@@ -35,7 +35,12 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   lead comes from search (`attitudeAdvice`: encourage if partner continuing the suit beats his best
   switch, DD then declarer's chances), else the `likesPartnerLeadSuit` heuristic. Third hand who
   can't beat dummy's card, when dummy has nothing above the J in the suit, gives count instead.
-  Equal-DD spot cards of one suit share search/TTP values so the signal decides
+  Suit preference instead of attitude when partner wins and continuing is useless (dummy holds
+  the top card left or can ruff); a partner signal from that spot, or from a ruff, is read on the
+  next lead (`requestedSuitFromLastRuff`). Returning partner's suit: fourth best of those left,
+  lowest from three, higher from two (unless partner is void: then suit preference). Later
+  discards, discards in a suit our side led, and following to partner's return of our suit show
+  present count. Equal-DD spot cards of one suit share search/TTP values so the signal decides
   → sampled-world belief
   (`sampleHiddenWorlds` + `evaluateBeliefCandidates`; see `BELIEF_CONFIG`).
 - Rules reach game functions through `P()` (the `BP` object). They were adapted from the old

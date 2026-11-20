@@ -266,5 +266,26 @@ for (const [east, west, want, label] of [
     c => c.suit + c.rank === want, want);
 }
 
+// ── Present count on a later discard (agreement) ────────────────────────────
+// 3NT by South; dummy runs diamonds. West's first discard was the C7; on the
+// second, clubs 98 are left (even), so STD present count plays the high C9.
+{
+  const h = s => Object.fromEntries(s.split(' ').map((x, i) => [['S','H','D','C'][i], x.split('')]));
+  const hands = { N: h('A2 AK2 AKQJT9 32'), S: h('643 Q543 32 AKQ4'),
+    W: h('KQJ753 J9 87 987'), E: h('98 T876 654 JT65') };
+  const state = setup({
+    hands, leader: 'W', trump: null, declarer: 'S', contractLevel: 3,
+    plays: [
+      'W S K', 'N S 2', 'E S 8', 'S S 3',  'W S Q', 'N S A', 'E S 9', 'S S 4',
+      'N D A', 'E D 4', 'S D 2', 'W D 7',  'N D K', 'E D 5', 'S D 3', 'W D 8',
+      'N D Q', 'E D 6', 'S H 3', 'W C 7',  'N D J', 'E H 6', 'S H 4',
+    ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('Present count: second discard from C98 is the C9', card,
+    c => c.suit + c.rank === 'C9', 'C9');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);

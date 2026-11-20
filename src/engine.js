@@ -502,13 +502,18 @@ const P = () => BP;
         if (has(rank) && has(IVAL_OR_NULL(RVAL[rank] - 1))) return rank;
     }
 
-    // In NT, when returning partner's suit from an original five-card holding,
-    // return original fourth best.
-    if (!opening && !suitContract && originalHolding(state, seat, suit).length === 5) {
+    // Returning partner's suit (user's agreement): fourth best of the cards
+    // left from four or more, the third (lowest) from three, the higher from
+    // two (Kantar Defense #59: C2 from 832).
+    if (!opening) {
       const partnerSeat = P().partner(seat);
       const partnerLedSuit = (state.playHistory || []).some(play =>
         play.seat === partnerSeat && play.position === 0 && play.suit === suit);
-      if (partnerLedSuit) return originalHolding(state, seat, suit)[3];
+      // When partner is out of the suit the card is a ruff and suit
+      // preference, not count (Kantar Defense #91).
+      const partnerVoid = !(state.remaining?.[partnerSeat]?.[suit] || []).length;
+      if (partnerLedSuit && !partnerVoid && holding.length >= 2)
+        return holding[holding.length === 2 ? 0 : Math.min(3, holding.length - 1)];
     }
 
     const n = holding.length;
@@ -527,19 +532,39 @@ const P = () => BP;
 
   const SUIT_PREFERENCE_ORDER = ['C', 'D', 'H', 'S'];
 
+  // The suit partner asked for with his card in the last trick, which we won
+  // and are now on lead after: either we ruffed his lead (his card was suit
+  // preference), or we led and won a side suit where continuing was plainly
+  // useless (dummy now holds the top card left, or is void and can ruff), so
+  // his follow was suit preference (Kantar Defense #79: partner's C2 under
+  // the CA, dummy void, asks for diamonds). A middle card is neutral.
   function requestedSuitFromLastRuff(state) {
     if (!state.trump || state.trick.length !== 0 || !state.tricks?.length) return null;
     const last = state.tricks[state.tricks.length - 1];
     if (last.winner !== state.turn || !last.cards?.length) return null;
     const ledSuit = last.cards[0].suit;
     const winningCard = last.cards.find(play => play.seat === last.winner);
-    if (!winningCard || winningCard.suit !== state.trump || ledSuit === state.trump) return null;
+    if (!winningCard || ledSuit === state.trump) return null;
+    const { RVAL, partner, SEATS } = P();
+    if (winningCard.suit !== state.trump) {
+      if (last.cards[0].seat !== state.turn) return null;
+      const dummySeat = partner(state.declarer);
+      const dummyCards = state.remaining?.[dummySeat]?.[ledSuit] || [];
+      const top = Math.max(0, ...SEATS.flatMap(seat => (state.remaining?.[seat]?.[ledSuit] || [])
+        .map(rank => RVAL[rank])));
+      const pointless = dummyCards.length
+        ? dummyCards.some(rank => RVAL[rank] === top)
+        : (state.remaining?.[dummySeat]?.[state.trump] || []).length > 0;
+      if (!pointless) return null;
+    }
 
-    const partnerSeat = P().partner(state.turn);
+    const partnerSeat = partner(state.turn);
     const signal = last.cards.find(play => play.seat === partnerSeat);
-    if (!signal) return null;
-    const { RVAL } = P();
+    if (!signal || signal.suit !== ledSuit && winningCard.suit !== state.trump) return null;
+    // Cards that would have beaten our winner were not his to signal with.
+    const beats = rank => signal.suit === winningCard.suit && RVAL[rank] > RVAL[winningCard.rank];
     const holdingAtSignal = [...(state.remaining?.[partnerSeat]?.[signal.suit] || []), signal.rank]
+      .filter(rank => !beats(rank))
       .sort((a, b) => RVAL[a] - RVAL[b]);
     if (holdingAtSignal.length < 2) return null;
     const lowSignal = signal.rank === holdingAtSignal[0];
@@ -591,21 +616,53 @@ const P = () => BP;
     if ((partnerHand[signalSuit] || []).length > 0
         || (partnerHand[state.trump] || []).length === 0) return null;
 
+    const prefersLower = suitPreferenceLow(state, signalSuit);
+    return prefersLower == null ? null : extremePenalty(card, peers, prefersLower);
+  }
+
+  // Which of the two side suits (not trumps, not `signalSuit`) the player to
+  // move wants partner to lead: true = the lower, false = the higher, null =
+  // no clear preference. A sure entry (the top card left in the suit) decides
+  // first: it lets partner put us in (Kantar Defense #61: give the ruff with
+  // the D7, asking for a heart to the HA). Then a suit we like.
+  function suitPreferenceLow(state, signalSuit) {
     const sideSuits = SUIT_PREFERENCE_ORDER
       .filter(suit => suit !== state.trump && suit !== signalSuit);
-    if (sideSuits.length < 2) return null;
-    const lowerSuit = sideSuits[0], higherSuit = sideSuits[sideSuits.length - 1];
-    // A sure entry (the top card left in the suit) is what partner needs to
-    // know about: it lets him put us back in for another ruff (Kantar
-    // Defense #61: give the ruff with the D7, asking for a heart to the HA).
+    if (sideSuits.length !== 2) return null;
+    const [lowerSuit, higherSuit] = sideSuits;
     const entryLower = holdsTopCard(state, state.turn, lowerSuit);
     const entryHigher = holdsTopCard(state, state.turn, higherSuit);
-    if (entryLower !== entryHigher) return extremePenalty(card, peers, entryLower);
+    if (entryLower !== entryHigher) return entryLower;
     const likesLower = likesSuit(state, state.turn, lowerSuit);
     const likesHigher = likesSuit(state, state.turn, higherSuit);
-    if (likesLower === likesHigher) return null; // no unambiguous preference
+    return likesLower === likesHigher ? null : likesLower;
+  }
 
-    return extremePenalty(card, peers, likesLower);
+  // Partner has led and wins this trick, and continuing the suit is plainly
+  // useless to both defenders: after the trick dummy holds the top card left
+  // in the suit, or dummy is void and can ruff. Then third hand's card is
+  // suit preference, not attitude (Kantar Defense #62: S9 under the SA with
+  // dummy's KQ103, asking for diamonds). Suit contracts only.
+  function continuationPointless(state, declarer) {
+    const { partner, RVAL, SEATS } = P();
+    const trick = state.trick;
+    if (!state.trump || !trick.length || trick[0].seat !== partner(state.turn)) return false;
+    const ledSuit = trick[0].suit;
+    if (ledSuit === state.trump) return false;
+    const dummySeat = partner(declarer);
+    const dummyPlayed = trick.some(play => play.seat === dummySeat);
+    const dummyCards = state.remaining?.[dummySeat]?.[ledSuit] || [];
+    const lead = trick[0];
+    // Partner must be winning, and dummy (if still to play) unable to beat him.
+    if (!partnerIsWinning(trick, lead.seat, state.trump)) return false;
+    if (!dummyPlayed && (!dummyCards.length
+        || dummyCards.some(rank => RVAL[rank] > RVAL[lead.rank]))) return false;
+    const dummyAfter = dummyPlayed ? dummyCards.length : dummyCards.length - 1;
+    const dummyTrumps = (state.remaining?.[dummySeat]?.[state.trump] || []).length;
+    if (dummyAfter <= 0) return dummyTrumps > 0;
+    const top = Math.max(...SEATS.flatMap(seat => (state.remaining?.[seat]?.[ledSuit] || [])
+      .map(rank => RVAL[rank])));
+    return dummyCards.some(rank => RVAL[rank] === top);
   }
 
   // Attitude by search: signal what we want partner to do next. Finish the
@@ -650,6 +707,26 @@ const P = () => BP;
     return { encourage: contRate < otherRate };
   }
 
+  // Present count (user's agreement): in a suit our side has already led,
+  // high-low with an even number of cards left, lowest with an odd number.
+  // Used for later discards and when partner returns our suit (Kantar Defense
+  // #41: C3 discard from QJT53; #95: D8 from T876).
+  function presentCountPenalty(state, card, peers) {
+    const { RVAL } = P();
+    const agreement = agreementFor(state, state.turn);
+    const left = (state.remaining?.[state.turn]?.[card.suit] || []).length;
+    const preferLow = countPrefersLow(agreement, left % 2 === 0);
+    const spots = peers.filter(peer => peer.suit === card.suit && RVAL[peer.rank] < RVAL.T);
+    const honorSignalPenalty = RVAL[card.rank] >= RVAL.T && spots.length ? 2 : 0;
+    return honorSignalPenalty + extremePenalty(card, spots.length ? spots : peers, preferLow);
+  }
+
+  function sideLedSuit(state, seat, suit) {
+    const mate = P().partner(seat);
+    return (state.playHistory || []).some(play => play.position === 0 && play.suit === suit
+      && (play.seat === seat || play.seat === mate));
+  }
+
   function cardingPenalty(state, card, peers, declarer, advice = null) {
     const { sideOf, partner, RVAL } = P();
     if (sideOf(state.turn) === sideOf(declarer)) return 0;
@@ -668,6 +745,12 @@ const P = () => BP;
 
     // First discard is attitude. Prefer a suit with a real prospect, then use
     // the selected partnership's high/low encoding within that suit.
+    if (isDiscard && ((state.discardCount?.[state.turn] || 0) > 0
+        || sideLedSuit(state, state.turn, card.suit))) {
+      // Later discards, and discards in a suit our side has led (its attitude
+      // is known already), show present count. The suit choice is not a signal.
+      return presentCountPenalty(state, card, peers);
+    }
     if (isDiscard && (state.discardCount?.[state.turn] || 0) === 0) {
       const likedSuits = new Set(peers.filter(peer => likesSuit(state, state.turn, peer.suit))
         .map(peer => peer.suit));
@@ -722,6 +805,20 @@ const P = () => BP;
         if (!preferLow && even && spots.length >= 4)
           return card.rankVal === spots[1] ? 0 : 1;
         return extremePenalty(card, peers, preferLow);
+      }
+      // Partner returns the suit I led first: present count.
+      const firstLeader = (state.playHistory || []).find(play => play.position === 0
+        && play.suit === ledSuit)?.seat;
+      if (firstLeader === state.turn && trick[0].seat !== state.turn)
+        return presentCountPenalty(state, card, peers);
+      if (continuationPointless(state, declarer)) {
+        const prefersLower = suitPreferenceLow(state, ledSuit);
+        if (prefersLower != null) {
+          const honorSignalPenalty = RVAL[card.rank] >= RVAL.T
+            && peers.some(peer => peer.suit === ledSuit && RVAL[peer.rank] < RVAL.T) ? 2 : 0;
+          return honorSignalPenalty + extremePenalty(card,
+            peers.filter(peer => RVAL[peer.rank] < RVAL.T || !honorSignalPenalty), prefersLower);
+        }
       }
       const encourage = advice?.encourage ?? likesPartnerLeadSuit(state, state.turn, ledSuit);
       let penalty = extremePenalty(card, peers,
@@ -1336,14 +1433,6 @@ const P = () => BP;
     // declarer guess (board 17: leading H4 into AQ876 vs a diamond/club that
     // creates a losing option). So practical trap value ranks above belief,
     // "side wins this trick", and ttpGain here.
-    if (a.ddLoss === b.ddLoss
-        && a.practical.practicalValue !== b.practical.practicalValue)
-      return b.practical.practicalValue - a.practical.practicalValue;
-    if (a.ddLoss === b.ddLoss
-        && a.practical.trapCount !== b.practical.trapCount)
-      return b.practical.trapCount - a.practical.trapCount;
-    if (trickInProgress && a.sideWinsTrick !== b.sideWinsTrick)
-      return a.sideWinsTrick ? -1 : 1;
     // A decoded suit-preference return is mandatory only among equally DD-
     // effective cards. It outranks speculative trap value but never costs a
     // double-dummy trick.
@@ -1352,6 +1441,14 @@ const P = () => BP;
       if (a.cardingPenalty !== b.cardingPenalty)
         return a.cardingPenalty - b.cardingPenalty;
     }
+    if (a.ddLoss === b.ddLoss
+        && a.practical.practicalValue !== b.practical.practicalValue)
+      return b.practical.practicalValue - a.practical.practicalValue;
+    if (a.ddLoss === b.ddLoss
+        && a.practical.trapCount !== b.practical.trapCount)
+      return b.practical.trapCount - a.practical.trapCount;
+    if (trickInProgress && a.sideWinsTrick !== b.sideWinsTrick)
+      return a.sideWinsTrick ? -1 : 1;
     // Once a trick has started, do not surrender a certain defensive trick for
     // a merely speculative declarer trap.  This is deliberately not applied
     // to leads: a passive lead may legitimately create a later losing choice
