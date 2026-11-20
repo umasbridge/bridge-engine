@@ -705,6 +705,24 @@ const P = () => BP;
           return extremePenalty(card, peers, preferLow);
         }
       }
+      // In high-level contracts (4x doubled or 5+), K from AK or Q from AKQ
+      // asks for count (user's agreement; matches preferredLeadRank).
+      const lead = trick[0];
+      const leaderHolding = [...(state.remaining?.[lead.seat]?.[ledSuit] || []), lead.rank];
+      const highLevel = (state.contractLevel || 0) >= 5
+        || ((state.contractLevel || 0) === 4 && state.contractDoubled);
+      const asksCount = highLevel && !!state.trump
+        && ((lead.rank === 'K' && leaderHolding.includes('A'))
+          || (lead.rank === 'Q' && leaderHolding.includes('A') && leaderHolding.includes('K')));
+      if (asksCount) {
+        const even = originalHolding(state, state.turn, ledSuit).length % 2 === 0;
+        const preferLow = countPrefersLow(agreement, even);
+        const spots = peers.filter(peer => peer.suit === ledSuit && RVAL[peer.rank] < RVAL.T)
+          .map(peer => peer.rankVal).sort((x, y) => y - x);
+        if (!preferLow && even && spots.length >= 4)
+          return card.rankVal === spots[1] ? 0 : 1;
+        return extremePenalty(card, peers, preferLow);
+      }
       const encourage = advice?.encourage ?? likesPartnerLeadSuit(state, state.turn, ledSuit);
       let penalty = extremePenalty(card, peers,
         attitudePrefersLow(agreement, encourage));

@@ -239,5 +239,32 @@ function check(name, actual, predicate, expectation, { known = false } = {}) {
     c => c.suit === 'D' && c.rank === 'K', 'the DK', { known: true });
 }
 
+// ── High-level honour lead asks for count (agreement) ───────────────────────
+// In 4x doubled or 5+ contracts, K from AK (or Q from AKQ) asks third hand for
+// count, not attitude. Books use standard carding: high-low = even.
+// 5D by South, West leads the CK from AKJT9x; dummy plays low.
+for (const [east, west, want, label] of [
+  [['8', '2'],      ['A','K','J','T','9','7','4'], 'C8', 'doubleton: high (C8)'],
+  // With CQ82 attitude would encourage (C8); count from three says low.
+  [['Q', '8', '2'], ['A','K','J','T','9','7'],     'C2', 'three incl. the Q: low (C2), not attitude'],
+]) {
+  const eHearts = east.length === 2 ? ['J','9','8','7'] : ['J','9','8'];
+  const wHearts = east.length === 2 ? ['T','4','3'] : ['T','7','4','3'];
+  const hands = {
+    N: { S:['A','Q','2'], H:['K','Q','2'], D:['K','Q','3','2'], C:['6','5','3'] },
+    E: { S:['J','9','8','7','6'], H:eHearts, D:['5','4'], C:east },
+    S: { S:['K','3'], H:['A','6','5'], D:['A','J','T','9','8','7','6'], C:[east.includes('Q') ? '4' : 'Q'] },
+    W: { S:['T','5','4'], H:wHearts, D:[], C:west },
+  };
+  const state = setup({
+    hands, leader: 'W', trump: 'D', declarer: 'S', contractLevel: 5,
+    plays: [ 'W C K', 'N C 3' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check(`High-level K lead asks count, ${label}`, card,
+    c => c.suit + c.rank === want, want);
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);
