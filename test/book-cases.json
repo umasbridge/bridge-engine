@@ -3584,8 +3584,7 @@
    ]
   },
   "note": "second highest from four small as count",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "19f21c3b-bc54-4785-a6c0-dcba0d60e828",
@@ -7842,8 +7841,7 @@
    ]
   },
   "note": "duck to keep communication with partner",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "77bb6daa-23e0-4ff5-b2c2-e75da59e2d20",
@@ -9939,7 +9937,8 @@
    ]
   },
   "note": "discourage spades so partner shifts to diamonds before the trump king is knocked out",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "1ce3b3ce-db0c-42cb-8caf-b9b6575da085",
@@ -10825,8 +10824,7 @@
    ]
   },
   "note": "High heart asks for continuation when a trump promotion is possible",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "6664db85-beda-4ea5-8b5d-321845d08dbd",
@@ -11138,8 +11136,7 @@
    ]
   },
   "note": "Let declarer win the first diamond so partner keeps a diamond to return after winning the club king",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "86b1751e-014d-49b1-b60c-5afe488d25ba",
@@ -11469,8 +11466,7 @@
    ]
   },
   "note": "Discard an encouraging club rather than ruffing partner winner",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "a3df2fd2-9dc4-4e37-ac21-f0087de46b01",
@@ -11835,8 +11831,7 @@
    ]
   },
   "note": "Encourage so partner cashes the second spade before discards",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "c620cc9b-d977-4891-b964-51a352ea55e1",
@@ -16525,7 +16520,8 @@
    ]
   },
   "note": "Count on partner's queen lead: lowest from three",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "dde49516-1de6-4529-856c-bf4fd44f3b23",
@@ -16565,8 +16561,7 @@
    ]
   },
   "note": "Third hand cannot beat dummy, so gives count: high from a doubleton",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "08eafcc9-2ca0-4b4a-9a1c-173c10f2766b",

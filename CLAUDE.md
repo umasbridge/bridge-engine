@@ -31,7 +31,12 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   which the contract makes double-dummy in fewer of the layouts declarer must consider)
   → practical trap search (`evaluateUserDecision`; discards that decline an obvious winning
   ruff don't count as declarer mistakes) → TTP gain
-  → carding (`cardingPenalty`: UDCA/STD attitude, count, suit preference) → sampled-world belief
+  → carding (`cardingPenalty`: UDCA/STD attitude, count, suit preference). Attitude to partner's
+  lead comes from search (`attitudeAdvice`: encourage if partner continuing the suit beats his best
+  switch, DD then declarer's chances), else the `likesPartnerLeadSuit` heuristic. Third hand who
+  can't beat dummy's card, when dummy has nothing above the J in the suit, gives count instead.
+  Equal-DD spot cards of one suit share search/TTP values so the signal decides
+  → sampled-world belief
   (`sampleHiddenWorlds` + `evaluateBeliefCandidates`; see `BELIEF_CONFIG`).
 - Rules reach game functions through `P()` (the `BP` object). They were adapted from the old
   `~/ips` repo, which is no longer used; the `[IPS]` names are historical.

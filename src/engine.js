@@ -608,7 +608,49 @@ const P = () => BP;
     return extremePenalty(card, peers, likesLower);
   }
 
-  function cardingPenalty(state, card, peers, declarer) {
+  // Attitude by search: signal what we want partner to do next. Finish the
+  // trick with a low card from us and DD-best play after; if partner then
+  // wins, compare his best continuation of the led suit with his best switch.
+  // Returns { encourage } when one is strictly better DD, else null (the
+  // likesPartnerLeadSuit heuristic decides). Kantar Defense #85: discourage
+  // spades holding the SK because a diamond ruff is better.
+  function attitudeAdvice(dds, state, declarer) {
+    const { cloneState, applyCard, partner, toDealPbn, SUITS, RVAL } = P();
+    const trick = state.trick;
+    if (!dds || !trick.length || trick[0].seat !== partner(state.turn)) return null;
+    const ledSuit = trick[0].suit;
+    const mine = state.remaining?.[state.turn]?.[ledSuit] || [];
+    if (!mine.length) return null;
+    const sim = cloneState(state);
+    const low = mine.reduce((a, b) => RVAL[a] < RVAL[b] ? a : b);
+    applyCard(sim, { suit: ledSuit, rank: low });
+    while (sim.trick.length) {
+      const card = ddSuggest(dds, sim);
+      if (!card) return null;
+      applyCard(sim, card);
+    }
+    if (sim.turn !== partner(state.turn) || isComplete(sim)) return null;
+    const ft = dds.SolveBoardPBN(toDealPbn(sim), -1, 3, 1);
+    if (!ft || !ft.cards) return null;
+    let cont = -Infinity, other = -Infinity, contCard = null, otherCards = [];
+    for (let i = 0; i < ft.cards; i++) {
+      const card = { suit: SUITS[ft.suit[i]], rank: P().IVAL[ft.rank[i]] };
+      if (card.suit === ledSuit) {
+        if (ft.score[i] > cont) { cont = ft.score[i]; contCard = card; }
+      } else if (ft.score[i] > other) { other = ft.score[i]; otherCards = [card]; }
+      else if (ft.score[i] === other) otherCards.push(card);
+    }
+    if (cont === -Infinity || other === -Infinity) return null;
+    if (cont !== other) return { encourage: cont > other };
+    // DD tie: prefer what leaves declarer the worse chances from his view.
+    if (sim.contractLevel == null) return null;
+    const contRate = declarerSuccessRate(dds, sim, contCard, declarer);
+    const otherRate = Math.min(...otherCards.map(card => declarerSuccessRate(dds, sim, card, declarer) ?? 1));
+    if (contRate == null || contRate === otherRate) return null;
+    return { encourage: contRate < otherRate };
+  }
+
+  function cardingPenalty(state, card, peers, declarer, advice = null) {
     const { sideOf, partner, RVAL } = P();
     if (sideOf(state.turn) === sideOf(declarer)) return 0;
     const agreement = agreementFor(state, state.turn);
@@ -642,7 +684,28 @@ const P = () => BP;
     }
 
     if (!isDiscard && partnerLed) {
-      const encourage = likesPartnerLeadSuit(state, state.turn, ledSuit);
+      // Third hand who cannot beat dummy's card, when dummy has nothing above
+      // the jack in the suit, gives count rather than attitude (Kantar TYP #40:
+      // S7 from 73 under dummy's S9). Otherwise attitude.
+      const dummySeat = partner(declarer);
+      const dummyPlay = trick.length === 2 && trick[1].seat === dummySeat ? trick[1] : null;
+      if (dummyPlay && dummyPlay.suit === ledSuit) {
+        const mine = state.remaining?.[state.turn]?.[ledSuit] || [];
+        const dummyHolding = [...(state.remaining?.[dummySeat]?.[ledSuit] || []), dummyPlay.rank];
+        const dummyWinning = !partnerIsWinning(trick, partner(state.turn), state.trump);
+        const cannotBeat = mine.every(rank => RVAL[rank] < RVAL[dummyPlay.rank]);
+        const dummyNoHighHonor = dummyHolding.every(rank => RVAL[rank] <= RVAL.J);
+        if (dummyWinning && cannotBeat && dummyNoHighHonor) {
+          const even = originalHolding(state, state.turn, ledSuit).length % 2 === 0;
+          const preferLow = countPrefersLow(agreement, even);
+          const spots = peers.filter(peer => peer.suit === ledSuit && RVAL[peer.rank] < RVAL.T)
+            .map(peer => peer.rankVal).sort((x, y) => y - x);
+          if (!preferLow && even && spots.length >= 4)
+            return card.rankVal === spots[1] ? 0 : 1;
+          return extremePenalty(card, peers, preferLow);
+        }
+      }
+      const encourage = advice?.encourage ?? likesPartnerLeadSuit(state, state.turn, ledSuit);
       let penalty = extremePenalty(card, peers,
         attitudePrefersLow(agreement, encourage));
       // Do not spend an honor merely as an attitude signal when a spot card is
@@ -1364,6 +1427,7 @@ const P = () => BP;
     const suitHasNonHonorCand = new Set();
     for (const c of cands) if (!HONOR_RANKS.has(c.rank)) suitHasNonHonorCand.add(c.suit);
     const beliefByCard = evaluateBeliefCandidates(dds, state, cands, state.turn);
+    const advice = attitudeAdvice(dds, state, declarer);
 
     const metadata = cands.map(cand => ({
       card: cand,
@@ -1376,7 +1440,7 @@ const P = () => BP;
         + (playsAboveBottomOfSequence(state, cand, oppSeats) ? 1 : 0)
         + (playsBelowThirdHandHigh(state, cand, oppSeats) ? 1 : 0)
         + (missesRequiredHonorCover(state, cand, oppSeats) ? 1 : 0),
-      cardingPenalty: cardingPenalty(state, cand, cands, declarer),
+      cardingPenalty: cardingPenalty(state, cand, cands, declarer, advice),
       suitPreferenceReturn: requestedSuitFromLastRuff(state),
       winsTrick: winsCurrentTrick(state, cand),
       sideWinsTrick: sideWinsCurrentTrick(state, cand),
@@ -1481,7 +1545,10 @@ const P = () => BP;
       const bestBelief = group.reduce((x, y) =>
         y.belief.expected > x.belief.expected
         || (y.belief.expected === x.belief.expected && y.belief.worst > x.belief.worst) ? y : x).belief;
-      for (const e of group) { e.practical = bestPractical; e.belief = bestBelief; }
+      // TTP between equal spots is a guess too; the signal is the real choice
+      // (Kantar TYP #40: count with the S7 from 73).
+      const minTtp = Math.min(...group.map(e => e.ttpGain));
+      for (const e of group) { e.practical = bestPractical; e.belief = bestBelief; e.ttpGain = minTtp; }
     }
 
     evaluations.sort((a, b) => compareEvaluations(a, b, isDiscardTurn, state.trick.length > 0));
@@ -1610,6 +1677,7 @@ const P = () => BP;
     const suitHasNonHonorCand = new Set();
     for (const card of optimal) if (!HONOR_RANKS.has(card.rank)) suitHasNonHonorCand.add(card.suit);
     const beliefByCard = evaluateBeliefCandidates(dds, state, optimal, state.turn);
+    const advice = attitudeAdvice(dds, state, declarer);
     const evaluated = optimal.map(card => ({
       card,
       winsSettingTrick: winsSettingTrick(state, card, declarer),
@@ -1622,7 +1690,7 @@ const P = () => BP;
         + (playsAboveBottomOfSequence(state, card, declarerSeats) ? 1 : 0)
         + (playsBelowThirdHandHigh(state, card, declarerSeats) ? 1 : 0)
         + (missesRequiredHonorCover(state, card, declarerSeats) ? 1 : 0),
-      cardingPenalty: cardingPenalty(state, card, optimal, declarer),
+      cardingPenalty: cardingPenalty(state, card, optimal, declarer, advice),
       belief: beliefByCard.get(cardKey(card)),
     }));
     evaluated.sort((a, b) =>
