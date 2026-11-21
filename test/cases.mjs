@@ -287,5 +287,22 @@ for (const [east, west, want, label] of [
     c => c.suit + c.rank === 'C9', 'C9');
 }
 
+// ── L&R Vol 1 #57 — third hand only as high as dummy makes necessary ───────
+// 3NT by South. W leads S7, dummy S3, E SQ wins and returns the S8, S S6.
+// Dummy (A4) plays fourth, so West's S9 does what the SK would: play the 9.
+{
+  const h = s => Object.fromEntries(s.split(' ').map((x, i) => [['S','H','D','C'][i], x === '-' ? [] : x.split('')]));
+  const hands = { N: h('A43 Q96 AQ8 T862'), E: h('Q85 AJ54 T9 J974'),
+    S: h('T62 KT KJ4 AKQ53'), W: h('KJ97 8732 76532 -') };
+  const state = setup({
+    hands, leader: 'W', trump: null, declarer: 'S', contractLevel: 3,
+    plays: [ 'W S 7', 'N S 3', 'E S Q', 'S S 2', 'E S 8', 'S S 6' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('L&R #57 West plays the S9, not the SK, before dummy\'s A4', card,
+    c => c.suit + c.rank === 'S9', 'S9');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);

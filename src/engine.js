@@ -319,7 +319,20 @@ const P = () => BP;
       .filter(rank => RVAL[rank] >= RVAL.T
         && overtakesCurrentWinner(trick, { suit: ledSuit, rank }, state.trump))
       .sort((a, b) => RVAL[a] - RVAL[b]);
-    return sufficientHonors.length > 0 && RVAL[card.rank] < RVAL[sufficientHonors[0]];
+    if (!sufficientHonors.length || RVAL[card.rank] >= RVAL[sufficientHonors[0]]) return false;
+    // When dummy plays fourth, third hand only needs to be as high as dummy
+    // makes necessary: a lower card that overtakes, with no dummy card between
+    // it and our top honour, does the same job (L&R Vol 1 #57: S9 from KJ9
+    // under dummy's A4, not the SK).
+    const fourth = { N: 'E', E: 'S', S: 'W', W: 'N' }[state.turn];
+    if (fourth === P().partner(state.declarer)
+        && overtakesCurrentWinner(trick, card, state.trump)) {
+      const top = Math.max(...sufficientHonors.map(rank => RVAL[rank]));
+      const dummyBetween = (state.remaining[fourth]?.[ledSuit] || [])
+        .some(rank => RVAL[rank] > RVAL[card.rank] && RVAL[rank] < top);
+      if (!dummyBetween) return false;
+    }
+    return true;
   }
 
   // Second hand should cover an unsupported honor when an available card can
