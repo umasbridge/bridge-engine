@@ -395,7 +395,6 @@ const P = () => BP;
   // honor is surrounded by declarer-side honors. Such a lead often performs
   // declarer's finesse for them. This is only a tie-break among DD-equivalent
   // cards; tactical and setting plays remain protected by DDS.
-  const SUITS_ORDER = ['S', 'H', 'D', 'C'];
   function leadsIntoUserLongTenace(state, card, userSeats) {
     if (state.trick.length !== 0) return false;
     const { RVAL, SEATS, partner } = P();
@@ -412,28 +411,19 @@ const P = () => BP;
       }
     }
     if (userLength <= defenderLength || userHonors < 2) return false;
-    // With every other suit a ruff-and-discard (or none left), leading into
-    // the tenace is the lesser evil (L&R Vol 1 #67: West's diamond, not a
-    // heart, after winning the HQ).
-    const otherSuits = SUITS_ORDER.filter(other => other !== suit
-      && (state.remaining?.[state.turn]?.[other] || []).length);
-    if (otherSuits.every(other => givesRuffSluff(state, { suit: other, rank: '2' }, userSeats)))
-      return false;
 
+    // Only a tenace that plays after partner can capture his honour: the
+    // leader's right-hand opponent must hold a higher card. A tenace in the
+    // hand that plays before partner (dummy's KQT2 on West's lead, East's J
+    // sitting over it: L&R Vol 1 #67) gives declarer nothing he lacked.
     const partnerSeat = partner(state.turn);
+    const behind = { N: 'E', E: 'S', S: 'W', W: 'N' }[partnerSeat];
+    const behindRanks = (state.remaining?.[behind]?.[suit] || []).map(rank => RVAL[rank]);
     return (state.remaining?.[partnerSeat]?.[suit] || []).some(rank => {
       const rv = RVAL[rank];
-      return rv >= RVAL.T && [...userRanks].some(value => value > rv)
+      return rv >= RVAL.T && behindRanks.some(value => value > rv)
         && [...userRanks].some(value => value < rv);
     });
-  }
-
-  // True when leading `card` lets the declaring side ruff in one hand and
-  // discard from the other: both are void in a side suit and both hold trumps.
-  function givesRuffSluff(state, card, userSeats) {
-    if (state.trick.length !== 0 || !state.trump || card.suit === state.trump) return false;
-    return [...userSeats].every(seat => !(state.remaining?.[seat]?.[card.suit] || []).length
-      && (state.remaining?.[seat]?.[state.trump] || []).length > 0);
   }
 
   function ipsPenalty(state, card, userSeats, declarer) {
@@ -1451,12 +1441,12 @@ const P = () => BP;
       return a.winsThenSettingRuff ? -1 : 1;
     if (a.winsSettingTrick !== b.winsSettingTrick)
       return a.winsSettingTrick ? -1 : 1;
-    if (a.penalty !== b.penalty) return a.penalty - b.penalty;
     // Among DD-equal cards, the one that leaves declarer the worse chances
     // from his own point of view wins (declarerSuccessRate).
     if (a.ddLoss === b.ddLoss && a.declarerRate != null && b.declarerRate != null
         && a.declarerRate !== b.declarerRate)
       return a.declarerRate - b.declarerRate;
+    if (a.penalty !== b.penalty) return a.penalty - b.penalty;
     // Among DD-equal cards, prefer the one that gives the declaring side a
     // losing option (a "trap"). When DD says the same tricks are available
     // either way (the ddLoss check above already prevents surrendering a real

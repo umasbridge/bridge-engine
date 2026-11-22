@@ -784,7 +784,8 @@
    ]
   },
   "note": "continuing spades is safe and may give partner a ruff",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "4f228cb9-19ab-49ad-a4f6-184ba538d77c",
@@ -1249,7 +1250,8 @@
    ]
   },
   "note": "persevere with hearts; switches are unsafe",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "953b2e3a-e76c-4ee9-8c4b-f935c6e4da5e",
@@ -1823,7 +1825,8 @@
    ]
   },
   "note": "switch to spades so trump position is not revealed",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "e3ba1fb7-2d76-40c4-9f5f-d8f41e36a347",
@@ -2655,7 +2658,8 @@
    ]
   },
   "note": "third spade forces a ruff and spoils the trump finesse/count",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "8a5626a1-4966-423a-b85c-ea06b2618162",
@@ -3019,7 +3023,8 @@
    ]
   },
   "note": "club switch; low club can induce declarer to misguess",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "e7539459-5063-4b7a-8217-bdb2239c639c",
@@ -3198,8 +3203,7 @@
    ]
   },
   "note": "duck; partner's spade is not a singleton",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "0957bfb0-73ee-44af-9834-f3cfc7967087",
@@ -3333,8 +3337,7 @@
    ]
   },
   "note": "rise with the trump ace to avoid being endplayed",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "0d1a82df-0e25-4c3b-ac5d-d9c1552c364f",
@@ -3773,8 +3776,7 @@
    ]
   },
   "note": "declarer has at most one spade; lead the unsupported king to force declarer to ruff twice",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "256a6f1e-9af2-41e7-be0d-5fa90ec2b6c8",
@@ -4998,8 +5000,7 @@
    ]
   },
   "note": "win so you, not partner, have to break diamonds",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "8aa45220-127a-4b16-b81c-11b810d9dc77",
@@ -6640,8 +6641,7 @@
    ]
   },
   "note": "overtake: partner's jack says you should be the one to attack spades",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "19ef9891-f8da-4147-aa5e-d4a91fe187f7",
@@ -6661,8 +6661,7 @@
    ]
   },
   "note": "lead a low spade so declarer's honour can be captured",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "1f77576f-db81-4230-9b7d-839722d485b8",
@@ -9582,8 +9581,7 @@
    ]
   },
   "note": "switch to club to attack dummy's entry",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "b30fa4b6-4f65-4593-8612-a6fcf3a4560d",
@@ -12249,8 +12247,7 @@
    ]
   },
   "note": "Switch to a club so declarer may refuse the winning finesse",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "5a487e57-09d5-4d10-b9b7-a70c33f9e5a7",
@@ -12980,8 +12977,7 @@
    ]
   },
   "note": "Do not cover; revealing the king helps declarer place the trump king",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "4c663354-0f85-401b-bd59-ae437b34fd6f",
@@ -13155,7 +13151,8 @@
    ]
   },
   "note": "Insert the ten, keeping the king to clear the suit and preserve communication",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "5d115d6c-3256-46d5-9a3b-3e7f7794e69e",
@@ -13214,8 +13211,7 @@
    ]
   },
   "note": "Lead a low diamond away from the ace hoping declarer misguesses",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "6b2059fb-548a-403b-820e-e380f5411dca",
@@ -14655,8 +14651,7 @@
    ]
   },
   "note": "switch to trumps so partner with A-Q can draw dummy's trumps and stop the club ruff",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "6da9d196-e65b-4907-b0bb-9b9c3897a7e6",
@@ -14675,7 +14670,8 @@
    ]
   },
   "note": "a heart exit is the least helpful; it does not set up diamonds or give an entry",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "6672b1f1-2d3f-49cd-b7dc-7f1aab1373b3",
@@ -14694,8 +14690,7 @@
    ]
   },
   "note": "forced to ruff, ruff with the highest trump to make declarer overruff high",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "9c1ec1f8-20dc-40a7-9082-c659e53c9305",
@@ -14811,8 +14806,7 @@
    ]
   },
   "note": "cover an honour with an honour to protect partner's diamond holding",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "f847bbb1-5523-4cfd-af18-40c525c40566",
@@ -14948,7 +14942,8 @@
    ]
   },
   "note": "play a third club for partner to ruff",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "fb1f05f8-54e5-43ab-9c2b-44c50bebf065",
@@ -15274,8 +15269,7 @@
    ]
   },
   "note": "rise with the king so declarer cannot pass the nine and keep you off lead",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "6c201c86-8539-4a36-bc52-5e9e43fe02e4",
@@ -15355,7 +15349,8 @@
    ]
   },
   "note": "Holding AJxx of trumps, duck the first low trump so you can later win and force declarer again",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "3144f299-22fc-4cdb-b1a3-1fcb66a9301b",
@@ -15474,7 +15469,8 @@
    ]
   },
   "note": "Do not split diamond honours when declarer leads toward dummy's AK8",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "75a93f2f-b88b-45e9-982f-0ae23289b842",
@@ -16630,8 +16626,7 @@
    ]
   },
   "note": "Do not cover the queen: winning gives declarer access to dummy jack",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "428fc9a5-bfcf-49fc-aa98-13d7d1aa7cb9",
@@ -16825,8 +16820,7 @@
    ]
   },
   "note": "After ruffing, shift to hearts to kill dummy's heart entry to the diamonds",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "86dd5443-db16-4d14-ad5d-66b77c033bc7",
@@ -17018,8 +17012,7 @@
    ]
   },
   "note": "Do not overruff dummy: discarding keeps East's trump holding intact against declarer",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "c7c37b3d-133d-4d04-9c7f-c358126953e7",
@@ -17970,7 +17963,8 @@
    ]
   },
   "note": "hold up the trump king to keep the force going",
-  "ddClass": "dd-equal"
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "c5f60f9a-1f60-434a-b01c-536808ed5812",
