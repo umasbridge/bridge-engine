@@ -30,7 +30,8 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal cards, the one after
   which the contract makes double-dummy in fewer of the layouts declarer must consider)
   → practical trap search (`evaluateUserDecision`; discards that decline an obvious winning
-  ruff don't count as declarer mistakes) → TTP gain
+  ruff don't count as declarer mistakes; declarer's realistic follows are low, cheapest overtaker,
+  cheapest sure winner and top card) → TTP gain
   → carding (`cardingPenalty`: UDCA/STD attitude, count, suit preference). Attitude to partner's
   lead comes from search (`attitudeAdvice`: encourage if partner continuing the suit beats his best
   switch, DD then declarer's chances), else the `likesPartnerLeadSuit` heuristic. Third hand who

@@ -395,6 +395,7 @@ const P = () => BP;
   // honor is surrounded by declarer-side honors. Such a lead often performs
   // declarer's finesse for them. This is only a tie-break among DD-equivalent
   // cards; tactical and setting plays remain protected by DDS.
+  const SUITS_ORDER = ['S', 'H', 'D', 'C'];
   function leadsIntoUserLongTenace(state, card, userSeats) {
     if (state.trick.length !== 0) return false;
     const { RVAL, SEATS, partner } = P();
@@ -411,6 +412,13 @@ const P = () => BP;
       }
     }
     if (userLength <= defenderLength || userHonors < 2) return false;
+    // With every other suit a ruff-and-discard (or none left), leading into
+    // the tenace is the lesser evil (L&R Vol 1 #67: West's diamond, not a
+    // heart, after winning the HQ).
+    const otherSuits = SUITS_ORDER.filter(other => other !== suit
+      && (state.remaining?.[state.turn]?.[other] || []).length);
+    if (otherSuits.every(other => givesRuffSluff(state, { suit: other, rank: '2' }, userSeats)))
+      return false;
 
     const partnerSeat = partner(state.turn);
     return (state.remaining?.[partnerSeat]?.[suit] || []).some(rank => {
@@ -418,6 +426,14 @@ const P = () => BP;
       return rv >= RVAL.T && [...userRanks].some(value => value > rv)
         && [...userRanks].some(value => value < rv);
     });
+  }
+
+  // True when leading `card` lets the declaring side ruff in one hand and
+  // discard from the other: both are void in a side suit and both hold trumps.
+  function givesRuffSluff(state, card, userSeats) {
+    if (state.trick.length !== 0 || !state.trump || card.suit === state.trump) return false;
+    return [...userSeats].every(seat => !(state.remaining?.[seat]?.[card.suit] || []).length
+      && (state.remaining?.[seat]?.[state.trump] || []).length > 0);
   }
 
   function ipsPenalty(state, card, userSeats, declarer) {
@@ -1292,7 +1308,12 @@ const P = () => BP;
       // cheapest card that guarantees the trick. The latter is essential for
       // real finesse guesses: over a low spade, SJ may overtake but lose to a
       // hidden SK, while SA wins for certain. Those are distinct human choices.
-      const realistic = [low, overtakers[0], certainWinners[0]].filter(Boolean);
+      // Also keep going up with the top card (second hand's KQ102 on a low
+      // lead: the K is the safe play, the T and 2 the losing finesses; L&R
+      // Vol 1 #67). Without it a guess with no certain winner looks like no
+      // guess at all.
+      const high = inSuit.reduce((a, b) => a.rankVal > b.rankVal ? a : b);
+      const realistic = [low, overtakers[0], certainWinners[0], high].filter(Boolean);
       return realistic.filter((option, index) => realistic.findIndex(other =>
         other.suit === option.suit && other.rank === option.rank) === index);
     }

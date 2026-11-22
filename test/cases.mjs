@@ -4,7 +4,7 @@
 // improvement cannot silently undo an earlier one (see CLAUDE.md).
 
 import assert from 'node:assert/strict';
-import { initPlay, applyCard, loadSolver, selectCard } from '../index.js';
+import { parseDeal, initPlay, applyCard, loadSolver, selectCard } from '../index.js';
 
 const dds = await loadSolver();
 
@@ -302,6 +302,27 @@ for (const [east, west, want, label] of [
   const card = selectCard(dds, state, new Set(['S']), 'S');
   check('L&R #57 West plays the S9, not the SK, before dummy\'s A4', card,
     c => c.suit + c.rank === 'S9', 'S9');
+}
+
+// ── L&R Vol 1 #67 — exit into dummy's tenace, not a ruff-and-discard ─────
+// 4S by South. West wins the HQ with only hearts, clubs (both ruff-and-
+// discard) and diamonds left. A diamond into dummy's KQT2 sets declarer a
+// guess (the T or 2 loses; the K wins); a heart or club gives the contract.
+{
+  const state = setup({
+    hands: parseDeal('md|1SAT8642HAK9D543CA,SHQT542D86CQJT543,SKJ93H863DKQT2C86,SQ75HJ7DAJ97CK972|').hands,
+    leader: 'W', trump: 'S', declarer: 'S', contractLevel: 4,
+    plays: [
+      'W C Q', 'N C 6', 'E C 2', 'S C A',  'S S A', 'W C 3', 'N S 3', 'E S 5',
+      'S S 2', 'W C 4', 'N S K', 'E S 7',  'N C 8', 'E C 7', 'S S 4', 'W C 5',
+      'S H A', 'W H 2', 'N H 3', 'E H 7',  'S H K', 'W H 4', 'N H 6', 'E H J',
+      'S H 9', 'W H Q', 'N H 8', 'E C 9',
+    ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('L&R #67 West exits with a diamond, not a ruff-and-discard', card,
+    c => c.suit === 'D', 'a diamond');
 }
 
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');

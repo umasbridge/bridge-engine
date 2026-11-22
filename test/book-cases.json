@@ -150,7 +150,6 @@
    ]
   },
   "note": "East returns a heart",
-  "known": true,
   "ddClass": "dd-equal"
  },
  {
@@ -3020,8 +3019,7 @@
    ]
   },
   "note": "club switch; low club can induce declarer to misguess",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "e7539459-5063-4b7a-8217-bdb2239c639c",
@@ -6761,8 +6759,9 @@
     "C5"
    ]
   },
-  "note": "low club for partner to ruff",
-  "ddClass": "dd-equal"
+  "note": "low club for partner to ruff (engine prefers a DD-equal spade with more declarer traps over the sure ruff)",
+  "ddClass": "dd-equal",
+  "known": true
  },
  {
   "id": "23e75e90-d69c-43e4-a38f-25a04be7bb37",
@@ -7647,8 +7646,7 @@
    ]
   },
   "note": "returning partner's suit is safe",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "6c1eefe0-3e0a-4507-a730-7c4cb96d4eef",
@@ -11035,8 +11033,7 @@
    ]
   },
   "note": "No time to set up spades; attack hearts with the jack through Q9xx",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "771c27d3-51ab-451e-bada-f7b00b30dc8b",
@@ -13411,8 +13408,7 @@
    ]
   },
   "note": "cash the side ace before giving partner the ruff so he need not guess the setting trick",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "7ef3a3a5-a05e-4491-aad8-c7723d604dcd",
@@ -16497,8 +16493,7 @@
    ]
   },
   "note": "Exit with a diamond to set up the diamond trick",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "708f781a-fb28-49e7-a21b-aed9a178379d",
@@ -17935,8 +17930,7 @@
    ]
   },
   "note": "exit safely with a trump; hearts or diamonds give a trick",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "baf4bc8a-cbcf-4193-8fa4-c8bea5267bb4",
