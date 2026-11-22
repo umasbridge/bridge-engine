@@ -1193,20 +1193,42 @@ const P = () => BP;
     const declSide = sideOf(declarer);
     const target = after.contractLevel + 6;
     const worlds = sampleHiddenWorlds(after, declarer, DECLARER_VIEW_CONFIG.worlds);
-    let makes = 0;
+    // When the declaring side plays next it must pick one card for all the
+    // layouts it cannot tell apart, so its chance is that of its best single
+    // card across the worlds, not the DD-best card in each world (L&R Vol 1
+    // #67: on a diamond into KQT2 dummy plays the same card wherever the DJ
+    // is). Only on a trick a defender led: on its own lead the declaring
+    // side has already chosen its line (dummy's DQ led toward A6 is meant to
+    // run; Test Your Bridge Technique #33), so DD per world is used there,
+    // as it is when a defender plays next.
+    const declToMove = sideOf(after.turn) === declSide && after.trick.length > 0
+      && sideOf(after.trick[0].seat) !== declSide;
+    const makesByCard = new Map();
+    let makes = 0, solved = 0;
     for (const world of worlds) {
       // mode 1: always search (mode 0 returns -2 when only one card is legal).
       const ft = dds.SolveBoardPBN(toDealPbn(world), -1, 3, 1);
       if (!ft || !ft.cards) continue;
+      solved++;
+      const declWon = declSide === 'NS' ? world.nsTricks : world.ewTricks;
+      const defWon = declSide === 'NS' ? world.ewTricks : world.nsTricks;
+      if (declToMove) {
+        for (const option of expandFutureTricks(ft))
+          if (declWon + option.score >= target) {
+            const key = option.suit + option.rank;
+            makesByCard.set(key, (makesByCard.get(key) || 0) + 1);
+          }
+        continue;
+      }
       // Best score for the side to move, as a declarer trick total.
       let best = -Infinity;
       for (let i = 0; i < ft.cards; i++) if (ft.score[i] > best) best = ft.score[i];
-      const declWon = declSide === 'NS' ? world.nsTricks : world.ewTricks;
-      const defWon = declSide === 'NS' ? world.ewTricks : world.nsTricks;
       const total = sideOf(world.turn) === declSide ? declWon + best : 13 - (defWon + best);
       if (total >= target) makes++;
     }
-    return worlds.length ? makes / worlds.length : null;
+    if (!solved) return null;
+    if (declToMove) makes = Math.max(0, ...makesByCard.values());
+    return makes / solved;
   }
 
   let lastDecision = null;

@@ -27,7 +27,8 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   and each `select*Card` builds its own list. They're ranked by the sort in each `select*Card`:
   setting trick → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
   cards, the one after which the contract makes double-dummy in fewer of the layouts declarer
-  must consider) → hard penalties (the IPS rules: `promotesUserCard`, `playsUnnecessaryHonor`,
+  must consider; when declarer's side must respond to a defender's lead, it plays one card for
+  all those layouts, so its chance is that of its best single card) → hard penalties (the IPS rules: `promotesUserCard`, `playsUnnecessaryHonor`,
   `playsBelowThirdHandHigh`, `missesRequiredHonorCover`, …; the trap search only scores the
   lowest-penalty cards) → practical trap search (`evaluateUserDecision`; discards that decline an obvious winning
   ruff don't count as declarer mistakes; declarer's realistic follows are low, cheapest overtaker,

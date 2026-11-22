@@ -5019,8 +5019,7 @@
    ]
   },
   "note": "lead the diamond jack to give declarer a guess",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "8e77cec8-81fd-4814-9ac4-4f3dd4a5c1d2",
@@ -10415,8 +10414,7 @@
    ]
   },
   "note": "switch to diamonds before clubs provide discards; the jack may tempt declarer with K8x to duck",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "3b45e80b-6937-4572-a2f6-a683d1b80dae",
