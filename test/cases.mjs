@@ -325,5 +325,21 @@ for (const [east, west, want, label] of [
     c => c.suit === 'D', 'a diamond');
 }
 
+// ── Martens VEC Vol 1 board 6 — cash established winners without an entry ─
+// 3NT by West; South opened 1S. N leads SJ (ducked), ST to West's K, West
+// gives up a spade to South's 9. South, with SAQ good and no outside entry,
+// runs the spades (all cards are DD-equal) rather than switching.
+{
+  const state = setup({
+    hands: parseDeal('md|3SAQ952HJ82DQJ4CQT,SK84HA543DA8CK652,SJT6HT976DT92CJ87,S73HKQDK7653CA943|').hands,
+    leader: 'N', trump: null, declarer: 'W', contractLevel: 3,
+    plays: [ 'N S J', 'E S 3', 'S S 2', 'W S 4', 'N S T', 'E S 7', 'S S 5', 'W S K',
+      'W S 8', 'N S 6', 'E D 3', 'S S 9' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['W']), 'W');
+  check('VEC board 6 South cashes the spades', card, c => c.suit === 'S', 'a spade');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);

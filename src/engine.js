@@ -919,6 +919,36 @@ const P = () => BP;
     return defenderTricks + 1 >= 8 - state.contractLevel;
   }
 
+  // A defender on lead with established winners and no other way back in
+  // for either defender
+  // cashes them: switching risks never regaining the lead (Martens VEC 1
+  // board 6: South, with the SAQ good and no outside entry, runs the spades).
+  // Only on a lead, in a suit our side has led, that declarer and dummy
+  // can't ruff.
+  function cashesWinnersWithoutEntry(state, card, declarer) {
+    if (state.trick.length || P().sideOf(state.turn) === P().sideOf(declarer)) return false;
+    const { RVAL, SEATS } = P();
+    const seat = state.turn;
+    const others = SEATS.filter(s => s !== seat);
+    const isTop = (suit, rank) => others.every(s =>
+      (state.remaining[s]?.[suit] || []).every(r => RVAL[r] < RVAL[rank]));
+    if (card.suit === state.trump || !isTop(card.suit, card.rank)) return false;
+    // Established: a suit our side has led before (set up by attack).
+    if (!(state.playHistory || []).some(play => play.position === 0 && play.suit === card.suit
+        && P().sideOf(play.seat) === P().sideOf(seat))) return false;
+    if (state.trump) {
+      const dummy = P().partner(declarer);
+      for (const s of [declarer, dummy])
+        if (!(state.remaining[s]?.[card.suit] || []).length) return false;
+    }
+    // No entry: neither defender holds a sure winner in another suit.
+    const topIn = (holder, suit) => (state.remaining[holder]?.[suit] || []).some(rank =>
+      SEATS.filter(s => s !== holder).every(s =>
+        (state.remaining[s]?.[suit] || []).every(r => RVAL[r] < RVAL[rank])));
+    return !['S', 'H', 'D', 'C'].some(suit => suit !== card.suit
+      && (topIn(seat, suit) || topIn(P().partner(seat), suit)));
+  }
+
   // True when this defender can win the current trick personally, retain the
   // lead, and then lead a side suit that partner can ruff for the setting
   // trick. This is different from merely guaranteeing that the partnership
@@ -1463,6 +1493,8 @@ const P = () => BP;
       return a.winsThenSettingRuff ? -1 : 1;
     if (a.winsSettingTrick !== b.winsSettingTrick)
       return a.winsSettingTrick ? -1 : 1;
+    if (a.ddLoss === b.ddLoss && a.cashesWinners !== b.cashesWinners)
+      return a.cashesWinners ? -1 : 1;
     // Among DD-equal cards, the one that leaves declarer the worse chances
     // from his own point of view wins (declarerSuccessRate).
     if (a.ddLoss === b.ddLoss && a.declarerRate != null && b.declarerRate != null
@@ -1607,6 +1639,7 @@ const P = () => BP;
       sideWinsTrick: sideWinsCurrentTrick(state, cand),
       winsSettingTrick: winsSettingTrick(state, cand, declarer),
       winsThenSettingRuff: winsThenGivesSettingRuff(state, cand, declarer),
+      cashesWinners: cashesWinnersWithoutEntry(state, cand, declarer),
       ttpGain: userTtpGain(state, cand, oppSeats),
       belief: beliefByCard.get(cardKey(cand)),
     }));
@@ -1735,6 +1768,7 @@ const P = () => BP;
         sideWinsTrick: e.sideWinsTrick,
         winsSettingTrick: e.winsSettingTrick,
         winsThenSettingRuff: e.winsThenSettingRuff,
+        cashesWinners: e.cashesWinners,
         ttpGain: e.ttpGain,
         declarerRate: e.declarerRate,
         beliefExpected: e.belief.expected,

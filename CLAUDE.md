@@ -25,7 +25,8 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   `[IPS] practical search failed` and falls back to `ddSuggest`.
 - Candidates come from DDS future-tricks scores (`dds.SolveBoardPBN`); mostly the DD-optimal cards,
   and each `select*Card` builds its own list. They're ranked by the sort in each `select*Card`:
-  setting trick → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
+  setting trick → cash established winners (a suit our side led) when neither defender has an
+  entry elsewhere (`cashesWinnersWithoutEntry`, DD-equal cards only) → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
   cards, the one after which the contract makes double-dummy in fewer of the layouts declarer
   must consider; when declarer's side must respond to a defender's lead, it plays one card for
   all those layouts, so its chance is that of its best single card) → hard penalties (the IPS rules: `promotesUserCard`, `playsUnnecessaryHonor`,
