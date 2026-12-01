@@ -54,6 +54,16 @@ const P = () => BP;
     // promoting the next card down) is what winning the trick means. Without
     // this, 4th-hand DA over declarer's DQ is wrongly penalized and ducked.
     if (state.trick.length > 0 && winsCurrentTrick(state, card)) return false;
+    // Third hand high on partner's lead: beating the card that is winning
+    // either wins the trick or forces declarer's higher card; the defender
+    // can't see which (Kantar Test Your Bridge Play 4.2: East's CQ over
+    // dummy's C2 when partner may hold the CA).
+    // Only while partner's card is winning: over dummy's honour it is a
+    // cover, and holding up may be right (Martens VEC 1 board 120).
+    if (state.trick.length === 2 && P().sideOf(state.trick[0].seat) === P().sideOf(state.turn)
+        && !userSeats.has(state.trick[0].seat)
+        && !overtakesCurrentWinner([state.trick[0]], state.trick[1], state.trump)
+        && overtakesCurrentWinner(state.trick, card, state.trump)) return false;
     const cardRV = RVAL[card.rank];
     for (const uSeat of userSeats) {
       for (const uRank of state.remaining[uSeat][card.suit]) {

@@ -28,7 +28,8 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   setting trick → cash established winners (a suit our side led) when neither defender has an
   entry elsewhere (`cashesWinnersWithoutEntry`, DD-equal cards only) → no honour under a card it
   can't beat when a spot card would do (`wastesHonorUnderWinner`; second hand low does not apply to
-  the cheapest card that beats every card the defender can't see, `isCheapestSureWinner`) →
+  the cheapest card that beats every card the defender can't see, `isCheapestSureWinner`; `promotesUserCard` does not penalise third hand high
+  over partner's winning card, which may win or only force declarer's honour) →
   declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
   cards, the one after which the contract makes double-dummy in fewer of the layouts declarer
   must consider; when declarer's side must respond to a defender's lead, it plays one card for

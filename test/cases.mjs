@@ -373,5 +373,22 @@ for (const [east, west, want, label] of [
     c => c.suit + c.rank === 'DJ', 'DJ');
 }
 
+// ── Kantar Test Your Bridge Play 4.2 — third hand high on partner's lead ───
+// 4H by South. West cashes HK, HA, leads S9 (dummy's SA, spade ruffed), wins
+// the DK and leads the C4; dummy (KJ2) plays the 2. East plays the CQ: it
+// wins if partner has the CA, and only forces the ace if South has it.
+{
+  const state = setup({
+    hands: parseDeal('md|1STHQT9876DAQTCA93,S92HAKDKJ9876CT54,SAQ7643HJ32D4CKJ2,SKJ85H54D532CQ876|').hands,
+    leader: 'W', trump: 'H', declarer: 'S', contractLevel: 4,
+    plays: [ 'W H K', 'N H 2', 'E H 4', 'S H 6', 'W H A', 'N H 3', 'E H 5', 'S H 7',
+      'W S 9', 'N S A', 'E S 5', 'S S T', 'N S 3', 'E S 8', 'S H 8', 'W S 2',
+      'S D Q', 'W D K', 'N D 4', 'E D 2', 'W C 4', 'N C 2' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('TYBP 4.2 East plays the CQ third hand', card, c => c.suit + c.rank === 'CQ', 'CQ');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);
