@@ -356,5 +356,22 @@ for (const [east, west, want, label] of [
     c => c.suit === 'D' && c.rank !== 'Q', 'a low diamond');
 }
 
+// ── Kantar Test Your Bridge Play 1.18 — second hand wins with a sure winner ─
+// 6H by South. After SA, HK and D5 to dummy's DA, dummy leads the D4. East
+// (KJ8 2 left) can see every diamond but the 9, so the DJ wins for certain:
+// ducking only lets the D9 win.
+{
+  const state = setup({
+    hands: parseDeal('md|3SA96HKQJT96D95C95,SKQJT8H2D3CQT8732,S4HA8754DAQT64CA4,S7532H3DKJ872CKJ6|').hands,
+    leader: 'W', trump: 'H', declarer: 'S', contractLevel: 6,
+    plays: [ 'W S K', 'N S 4', 'E S 2', 'S S A', 'S H K', 'W H 2', 'N H 4', 'E H 3',
+      'S D 5', 'W D 3', 'N D A', 'E D 7', 'N D 4' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('TYBP 1.18 East wins with the DJ, not ducking to the D9', card,
+    c => c.suit + c.rank === 'DJ', 'DJ');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);

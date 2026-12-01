@@ -249,6 +249,24 @@ const P = () => BP;
   //   • 2nd hand covering an unsupported honor led by user side
   //   • 3rd hand when partner is NOT already winning (3rd-hand-high to try to win)
   // `suitHasNonHonorCand` pre-computed by selectAdversaryCard.
+  // Following suit: `card` beats the trick so far and every card of the suit
+  // the player to move can't see (not in his hand or dummy's, not played),
+  // and no lower card of his does the same.
+  function isCheapestSureWinner(state, card) {
+    const { RVAL, partner } = P();
+    if (!state.trick.length || card.suit !== state.trick[0].suit || state.trump === card.suit) return false;
+    const seat = state.turn, dummy = partner(state.declarer);
+    const seen = new Set([...(state.remaining[seat]?.[card.suit] || []),
+      ...(seat === dummy ? [] : state.remaining[dummy]?.[card.suit] || []),
+      ...(state.playHistory || []).filter(p => p.suit === card.suit).map(p => p.rank),
+      ...state.trick.filter(c => c.suit === card.suit).map(c => c.rank)]);
+    const unseenTop = Math.max(0, ...'AKQJT98765432'.split('')
+      .filter(rank => !seen.has(rank)).map(rank => RVAL[rank]));
+    const sure = rank => RVAL[rank] > unseenTop && overtakesCurrentWinner(state.trick, { suit: card.suit, rank }, state.trump);
+    if (!sure(card.rank)) return false;
+    return !(state.remaining[seat]?.[card.suit] || []).some(rank => RVAL[rank] < RVAL[card.rank] && sure(rank));
+  }
+
   function playsUnnecessaryHonor(state, card, userSeats, suitHasNonHonorCand) {
     if (!HONOR_RANKS.has(card.rank)) return false;
     if (!suitHasNonHonorCand.has(card.suit)) return false;
@@ -270,6 +288,11 @@ const P = () => BP;
         if (!hasAdjacentBelow(leaderInSuit, ledCard.rank)
             && !promotesUserCard(state, card, userSeats)) return false; // unsupported → cover
       }
+      // The cheapest card that beats every card this defender can't see
+      // wins for certain: ducking would only let a lower card win (Kantar
+      // Test Your Bridge Play 1.18: with KJ8 over dummy's lead and only the
+      // D9 unseen, East wins with the DJ).
+      if (isCheapestSureWinner(state, card)) return false;
       return true; // second-hand-low otherwise
     }
 

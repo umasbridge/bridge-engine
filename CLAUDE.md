@@ -27,7 +27,9 @@ in node and in the browser. The goal of this repo is to make the computer an exp
   and each `select*Card` builds its own list. They're ranked by the sort in each `select*Card`:
   setting trick → cash established winners (a suit our side led) when neither defender has an
   entry elsewhere (`cashesWinnersWithoutEntry`, DD-equal cards only) → no honour under a card it
-  can't beat when a spot card would do (`wastesHonorUnderWinner`) → declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
+  can't beat when a spot card would do (`wastesHonorUnderWinner`; second hand low does not apply to
+  the cheapest card that beats every card the defender can't see, `isCheapestSureWinner`) →
+  declarer's chances (defender only, `declarerSuccessRate`: among DD-equal
   cards, the one after which the contract makes double-dummy in fewer of the layouts declarer
   must consider; when declarer's side must respond to a defender's lead, it plays one card for
   all those layouts, so its chance is that of its best single card) → hard penalties (the IPS rules: `promotesUserCard`, `playsUnnecessaryHonor`,

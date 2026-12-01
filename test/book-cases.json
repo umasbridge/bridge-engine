@@ -7949,8 +7949,7 @@
    ]
   },
   "note": "win to attack clubs before diamonds are set up",
-  "ddClass": "dd-equal",
-  "known": true
+  "ddClass": "dd-equal"
  },
  {
   "id": "853502d4-3f0a-4478-8b60-3b9691bdedef",
