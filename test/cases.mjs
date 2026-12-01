@@ -341,5 +341,20 @@ for (const [east, west, want, label] of [
   check('VEC board 6 South cashes the spades', card, c => c.suit === 'S', 'a spade');
 }
 
+// ── Kantar Test Your Bridge Play 1.21 — no honour under declarer's honour ──
+// 5C by South. W leads S3, dummy SJ, E SK, E switches D2 to South's DK.
+// West's DQ would set up South's J10 for nothing: play a low diamond.
+{
+  const state = setup({
+    hands: parseDeal('md|4ST7HJ2DKJTCAKJT54,SQ8532HKT43DQ854C,SJHAQ876D76CQ9832,SAK964H95DA932C76|').hands,
+    leader: 'W', trump: 'C', declarer: 'S', contractLevel: 5,
+    plays: [ 'W S 3', 'N S J', 'E S K', 'S S 7', 'E D 2', 'S D K' ],
+  });
+  state.carding = { NS: 'STD', EW: 'STD' };
+  const card = selectCard(dds, state, new Set(['S']), 'S');
+  check('TYBP 1.21 West plays low under the DK, not the DQ', card,
+    c => c.suit === 'D' && c.rank !== 'Q', 'a low diamond');
+}
+
 console.log(failures ? `\n${failures} case(s) failed` : '\nall cases ok');
 process.exit(failures ? 1 : 0);

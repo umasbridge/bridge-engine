@@ -290,6 +290,14 @@ const P = () => BP;
     return true;
   }
 
+  // Following suit with an honour (T or higher) that can't win the trick
+  // while holding a lower card in the suit.
+  function wastesHonorUnderWinner(state, card, suitHasNonHonorCand) {
+    if (!state.trick.length || card.suit !== state.trick[0].suit) return false;
+    if (!HONOR_RANKS.has(card.rank) || !suitHasNonHonorCand.has(card.suit)) return false;
+    return !winsCurrentTrick(state, card) && !overtakesCurrentWinner(state.trick, card, state.trump);
+  }
+
   // With touching honors third hand plays the lowest card that does the job:
   // from Q-J-T over partner's low card, play T rather than Q or J.
   function playsAboveBottomOfSequence(state, card, userSeats) {
@@ -1495,6 +1503,12 @@ const P = () => BP;
       return a.winsSettingTrick ? -1 : 1;
     if (a.ddLoss === b.ddLoss && a.cashesWinners !== b.cashesWinners)
       return a.cashesWinners ? -1 : 1;
+    // An honour that follows suit under a card it can't beat, when a spot
+    // card would do, is never a signal and gives declarer's lower cards
+    // their chance: it ranks above the sampled estimate of declarer's
+    // chances (Kantar Test Your Bridge Play 1.21: West's DQ under South's
+    // DK sets up the J10).
+    if (a.honorPenalty !== b.honorPenalty) return a.honorPenalty - b.honorPenalty;
     // Among DD-equal cards, the one that leaves declarer the worse chances
     // from his own point of view wins (declarerSuccessRate).
     if (a.ddLoss === b.ddLoss && a.declarerRate != null && b.declarerRate != null
@@ -1633,6 +1647,7 @@ const P = () => BP;
         + (playsAboveBottomOfSequence(state, cand, oppSeats) ? 1 : 0)
         + (playsBelowThirdHandHigh(state, cand, oppSeats) ? 1 : 0)
         + (missesRequiredHonorCover(state, cand, oppSeats) ? 1 : 0),
+      honorPenalty: wastesHonorUnderWinner(state, cand, suitHasNonHonorCand) ? 1 : 0,
       cardingPenalty: cardingPenalty(state, cand, cands, declarer, advice),
       suitPreferenceReturn: requestedSuitFromLastRuff(state),
       winsTrick: winsCurrentTrick(state, cand),
@@ -1653,8 +1668,10 @@ const P = () => BP;
         ruffSuitMin.set(entry.card.suit, Math.min(entry.penalty,
           ruffSuitMin.get(entry.card.suit) ?? Infinity));
     for (const entry of metadata)
-      if (ruffSuitMin.has(entry.card.suit) && givesPartnerRuff(state, entry.card))
+      if (ruffSuitMin.has(entry.card.suit) && givesPartnerRuff(state, entry.card)) {
         entry.penalty = ruffSuitMin.get(entry.card.suit);
+        entry.honorPenalty = 0;
+      }
 
     // Declarer's single-dummy chances after each DD-best class (see
     // declarerSuccessRate). Only needed when DD says the contract makes:
@@ -1769,6 +1786,7 @@ const P = () => BP;
         winsSettingTrick: e.winsSettingTrick,
         winsThenSettingRuff: e.winsThenSettingRuff,
         cashesWinners: e.cashesWinners,
+        honorPenalty: e.honorPenalty,
         ttpGain: e.ttpGain,
         declarerRate: e.declarerRate,
         beliefExpected: e.belief.expected,
