@@ -1,0 +1,1968 @@
+[
+ {
+  "id": "51934ff8-0b1a-43ab-9216-57650549145c",
+  "num": "1.1",
+  "md": "md|3SKQT985HKJDKC6532,S2HAQ98DJT985CQT8,SAJ76H32DAQ76CK94,S43HT7654D432CAJ7|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DJ",
+  "type": "guaranteed",
+  "line": "N D6, S DK, S SK, N S6, S S5, N SA, N DA, S HJ, N DQ, S HK, N D7, S S8, S C2, N CK",
+  "constraints": {
+   "W": {
+    "has": [
+     "DJ",
+     "DT"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Draw trumps ending in dummy, shed both hearts on the top diamonds, ruff back and lead a club to the king: at most three club losers."
+ },
+ {
+  "id": "f544e8d0-7427-4faa-9baf-84f5e694d628",
+  "num": "1.2",
+  "md": "md|3SAKT32HKQ5DJ74C54,S54HT763DAT9CT872,SQJ98HA4DQ865CAQ3,S76HJ982DK32CKJ96|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W C2",
+  "type": "guaranteed",
+  "line": "N CA, S C4, N SQ, S S2, N SJ, S S3, N HA, S H5, S HK, N H4, S HQ, N C3, S C5, N CQ",
+  "constraints": {
+   "W": {
+    "S": [
+     1,
+     3
+    ]
+   },
+   "E": {
+    "S": [
+     1,
+     3
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Strip trumps, hearts and clubs, then exit in clubs: whoever wins must break diamonds or concede a ruff and discard."
+ },
+ {
+  "id": "be87a3f4-25b7-4f58-b521-eab4e4bbffb7",
+  "num": "1.3",
+  "md": "md|3SKJ3HQJDQJ64CAQ94,SAQ962H85D8732CJ2,S5HAT9642DAK5CT83,ST874HK73DT9CK765|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S6, N S5, E ST",
+  "type": "percentage",
+  "line": "S SJ, S D4, N DA, N C8, S C4",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Take the double club finesse, running the eight from dummy and repeating it later."
+ },
+ {
+  "id": "d5f00f59-64c4-47da-9c32-2a278d7f3b13",
+  "num": "1.4",
+  "md": "md|3SKQJT92HK5DAQ32C2,S85HT62DKJ6CQT985,SA7643HD754CAJ764,SHAQJ98743DT98CK3|",
+  "type": "skip",
+  "skipReason": "no declarer, opening lead or solution in the source"
+ },
+ {
+  "id": "873369c5-8095-4551-9718-cff3150ce0da",
+  "num": "1.5",
+  "md": "md|3SAKJT3HJTD43CK765,S4HAK9832DT6CQT43,SQ876HQ4DKQ5CAJ92,S952H765DAJ9872C8|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W HK, N H4, E H5, S HT, W HA, N HQ, E H6, S HJ, W DT, N DQ, E DA, S D4, E DJ, S D3, W D6, N DK, N S6, E S2, S SA, W S4, S SK, W H2, N S7, E S5, S S3, W H3, N SQ, E S9, N D5, E D2, S ST, W H8",
+  "type": "guaranteed",
+  "line": "S CK, N C2, S C5",
+  "constraints": {
+   "E": {
+    "S": [
+     3,
+     3
+    ],
+    "H": [
+     3,
+     7
+    ],
+    "D": [
+     6,
+     6
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "East is counted for six diamonds, three spades and at least three hearts, so West has the club length: cash the king and finesse toward dummy."
+ },
+ {
+  "id": "df933946-bf60-467c-9961-3213dcdf5896",
+  "num": "1.6",
+  "md": "md|3SA9876HDK987CKJ65,SQJ5HK932DQJ63CQ9,SKT2HAQJTDT54CA32,S43H87654DA2CT874|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DQ, N D4, E DA, S D7, E D2",
+  "type": "percentage",
+  "line": "S DK, N D5, S SA, N S2, S S6, N SK, N HA, S D8, N HQ, S D9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Draw two trumps, then run the heart honours from dummy as a ruffing finesse, shedding diamond losers."
+ },
+ {
+  "id": "3db35c95-6e2e-418d-82c4-bebb9ea84fff",
+  "num": "1.7",
+  "md": "md|1SAKHKJT98D8432CAK,SQJ8HQ2DKQJT5CJT9,ST93H7654DA76CQ76,S76542HA3D9C85432|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W DK, N DA, E D9, S D2, N H4, E H3",
+  "type": "percentage",
+  "line": "S HK",
+  "constraints": {
+   "W": {
+    "has": [
+     "DK",
+     "DQ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Only East holding the trump ace gives a chance, so lead the king hoping for a doubleton or singleton queen."
+ },
+ {
+  "id": "b45bbdc0-978b-4610-8ecd-42b585f3eaad",
+  "num": "1.8",
+  "md": "md|1SHKJDAKJ983CAJ987,S92HAQ5432D7C6542,S76543H86DT54CKQT,SAKQJT8HT97DQ62C3|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 5,
+  "start": "W S9, N S3, E ST, S D3, S DA, W D7, N D4, E D2",
+  "type": "guaranteed",
+  "line": "S C7, N CK, N D5",
+  "constraints": {
+   "E": {
+    "S": [
+     6,
+     7
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Finesse trumps into the safe hand (West) so East can never lead hearts through the king."
+ },
+ {
+  "id": "42847d41-4d13-4950-a666-2af9aa8a3185",
+  "num": "1.9",
+  "md": "md|3S2HKQJT32D54CAKJ7,S9754H54DQJT6CQ65,SAQJTHA98DAK7CT98,SK863H76D9832C432|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 7,
+  "start": "W DQ",
+  "type": "percentage",
+  "line": "N DA, S D4, N H8, S HK, S HQ, N H9, S CA, N C8, S CK, N C9, S S2, N SA, N SQ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Try to drop the club queen first, then fall back on the spade ruffing finesse."
+ },
+ {
+  "id": "9b507dd1-2684-4018-be26-24ba93d32950",
+  "num": "1.10",
+  "md": "md|3SJTHA753DJ94CAK98,S8653HQ86D76CJ432,SA972HJ4DAKT32CQ5,SKQ4HKT92DQ85CT76|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S3",
+  "type": "guaranteed",
+  "line": "N SA, S ST, N DA, S D4, N D2, S DJ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win the spade at once and make the diamond safety play (ace, then low toward the jack) for four diamond tricks."
+ },
+ {
+  "id": "5a9e2a49-ac10-47d4-b61a-244fcf5d88fd",
+  "num": "1.11",
+  "md": "md|3S942HAKT7D5CAQ652,SQJTH654DKT843CJ8,SK63HQJ98DAJ762C7,SA875H32DQ9CKT943|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W SQ, N S3, E S7, S S2, W ST, N S6, E S5, S S4, W SJ, N SK, E SA, S S9, E H3",
+  "type": "percentage",
+  "line": "S H7, N H9, N C7, S CQ, S CA, N D2, S D5, N DA",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Only seven crossruff tricks plus two aces, so the club finesse is needed before crossruffing."
+ },
+ {
+  "id": "74a51fff-1814-4abd-8da1-d7792a7e6ca0",
+  "num": "1.12",
+  "md": "md|2ST9876HT43DK4C982,SK53HQ652DT65CKQJ,SAQJ2HKJDAJ32CT76,S4HA987DQ987CA543|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 3,
+  "start": "W CK, N C6, E C5, S C2, W CQ, N C7, E C4, S C8, W CJ, N CT, E C3, S C9, W H2",
+  "type": "guaranteed",
+  "line": "N HJ, S H3, N D2, S DK, S ST, N S2, S S9, N SJ, N SA",
+  "constraints": {
+   "W": {
+    "has": [
+     "SK",
+     "HQ",
+     "CK",
+     "CQ",
+     "CJ"
+    ],
+    "lacks": [
+     "HA"
+    ],
+    "hcp": [
+     0,
+     11
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "West, a passed hand, needs the spade king for the contract, so cannot also hold the heart ace: put in dummy's jack."
+ },
+ {
+  "id": "93864e6e-2d47-4730-8f1f-2994c6495fb6",
+  "num": "1.13",
+  "md": "md|3S76HAJ9DAJT854CT8,SQ54HK74D93CQ9432,SKJ32HQT8DKQ76C76,SAT98H6532D2CAKJ5|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 3,
+  "start": "W C3, N C6, E CK, S C8, E CA, S CT, W C2, N C7, E D2",
+  "type": "percentage",
+  "line": "S D4, N DK, N DQ, S D5, N HQ, S H9, S S7, N SJ",
+  "constraints": {
+   "E": {
+    "hcp": [
+     11,
+     21
+    ],
+    "D": [
+     1,
+     1
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Draw trumps and take the heart finesse; if it loses, the opener holds the spade ace, so play toward the jack."
+ },
+ {
+  "id": "57901612-98d8-432c-8e9b-40a09a8517e2",
+  "num": "1.14",
+  "md": "md|3SKQT93HAT5DK43C84,S42HQ764D76CKQJ92,SAJ76HKJ8DAJ82C75,S85H932DQT95CAT63|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W CK, N C5, E C3, S C4, W CQ, N C7, E C6, S C8, W S4",
+  "type": "guaranteed",
+  "line": "N S6, S SK, S S3, N SA, N D2, S DK, S D3, N D8",
+  "constraints": {
+   "W": {
+    "S": [
+     2,
+     2
+    ],
+    "has": [
+     "CK",
+     "CQ"
+    ]
+   },
+   "E": {
+    "S": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "With clubs gone and trumps drawn, cash the diamond king and duck a diamond: the winner must give a ruff and discard or lead into a tenace."
+ },
+ {
+  "id": "bbdb326a-85b5-4868-8e13-da72d49163cf",
+  "num": "1.15",
+  "md": "md|3SAK75HA4DAKT3CA84,SQT84HQ95D876CQ32,S3HT832DQ4CKJT965,SJ962HKJ76DJ952C7|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W H5, N H2, E HK",
+  "type": "percentage",
+  "line": "S HA, S CA, N C5, S C4, N CK, N DQ, S D3, N D4",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "After trumps prove 3-1, cash the diamond queen and finesse the ten to set up discards."
+ },
+ {
+  "id": "f2b4a8f9-4378-49ff-9dff-623ea90b5a4f",
+  "num": "1.16",
+  "md": "md|3SKTHAKQDAQ4CAKT97,SJ987HT9876DKJ9CQ,SAQ32HD86532C8632,S654HJ5432DT7CJ54|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W HT, N D2, E H2, S HA, S CA, W CQ",
+  "type": "guaranteed",
+  "line": "N C2, S HK, N D3, S HQ, N C3, N C6, S CK, S CT, N C8, S SK, N S2, S ST, N SA, N SQ, S D4",
+  "constraints": {
+   "W": {
+    "C": [
+     1,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Strip hearts, then lead a low club to the nine: if West wins, he is endplayed."
+ },
+ {
+  "id": "0f04b6be-54a4-4a27-8006-4725665265f0",
+  "num": "1.17",
+  "md": "md|2SKJ9843HK65DA2CA2,SQ75HJ83DQT8C9643,SATH742DK9743CJ75,S62HAQT9DJ65CKQT8|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W H3, N H2, E HA, S H5, E CK",
+  "type": "percentage",
+  "line": "S CA, S DA, N D3, S D2, N DK, N D4, S S8",
+  "constraints": {
+   "E": {
+    "hcp": [
+     11,
+     21
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Ruff out the diamonds before tackling trumps; the diamond count shows how to play for the trump queen."
+ },
+ {
+  "id": "a47e8970-c94a-4aac-b1b2-1eba770812af",
+  "num": "1.18",
+  "md": "md|3SA96HKQJT96D95C95,SKQJT8H2D3CQT8732,S4HA8754DAQT64CA4,S7532H3DKJ872CKJ6|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W SK, N S4, E S2, S SA, S HK, W H2, N H4, E H3",
+  "type": "guaranteed",
+  "line": "S D5, N DA, N H5, S HQ, S D9",
+  "constraints": {
+   "W": {
+    "has": [
+     "SK",
+     "SQ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Diamond to the ace and run the nine on return: handles any 5-1 diamond split."
+ },
+ {
+  "id": "786d3734-dbbf-4784-8b78-8681897f535f",
+  "num": "1.19",
+  "md": "md|3ST72HKT9DAT32CAK5,S654H32DKJ54CJ876,SAQ9HAJ876DQCQ432,SKJ83HQ54D9876CT9|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S6",
+  "type": "guaranteed",
+  "line": "N SA, S S2, N H6, S HK, S HT, N H7",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Heart king then run the ten guarantees four heart tricks whatever the split."
+ },
+ {
+  "id": "1a6a8144-f10b-4788-a160-85d4caeb7137",
+  "num": "1.20",
+  "md": "md|2SK73HAKQ97DQTCT62,S652HT654DA72CAJ3,ST4HJ83DK853CK974,SAQJ98H2DJ964CQ85|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W S2, N S4, E SA, S S3, E SQ, S SK, W S5, N ST",
+  "type": "percentage",
+  "line": "S S7, N H3, N D3",
+  "constraints": {
+   "E": {
+    "S": [
+     5,
+     6
+    ],
+    "hcp": [
+     5,
+     11
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Ruff a spade and play diamonds toward the ten, placing the club ace with West after the weak two."
+ },
+ {
+  "id": "b4619343-2825-4bff-8e93-c4582374e22c",
+  "num": "1.21",
+  "md": "md|4ST7HJ2DKJTCAKJT54,SQ8532HKT43DQ854C,SJHAQ876D76CQ9832,SAK964H95DA932C76|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 5,
+  "start": "W S3, N SJ, E SK, S S7, E D2",
+  "type": "percentage",
+  "line": "S DK, N D6, S CA, N C2, S CK, N C3, S H2, N HQ",
+  "constraints": {
+   "E": {
+    "has": [
+     "SA",
+     "SK",
+     "DA"
+    ],
+    "hcp": [
+     11,
+     21
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "The opener needs the diamond ace for his bid, so play the king; the heart finesse must then work."
+ },
+ {
+  "id": "038738ad-2d79-47f3-8215-6ae69532f763",
+  "num": "1.22",
+  "md": "md|2SAKT9876HAQD32CAT,S53HK5DAKJ94CQ987,SQ2HJ32D765CJ5432,SJ4HT98764DQT8CK6|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DK, N D5, E D8, S D2, W DA, N D6, E DT, S D3, W D4, N D7, E DQ",
+  "type": "percentage",
+  "line": "S S6, S HQ, N H2",
+  "constraints": {
+   "W": {
+    "has": [
+     "DA",
+     "DK"
+    ],
+    "hcp": [
+     11,
+     21
+    ]
+   },
+   "E": {
+    "has": [
+     "DQ"
+    ],
+    "H": [
+     4,
+     13
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Lead the heart queen: if the king takes it, the jack becomes a discard via the spade queen entry."
+ },
+ {
+  "id": "07eb2dba-bad7-41d7-8740-e4c3b2f7d95c",
+  "num": "1.23",
+  "md": "md|3SAKJTHAK2DAKQCAKJ,S974HJ87DJT94CQ93,SQ32H6543D872C642,S865HQT9D653CT875|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W DJ",
+  "type": "percentage",
+  "line": "N D2, S DA, S H2, N H3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Duck a heart early to keep the spade queen as entry for a 3-3 break, else the club finesse."
+ },
+ {
+  "id": "e16ab895-dfe3-4f8e-8de1-3f6d5f8f1b5d",
+  "num": "1.24",
+  "md": "md|3SKQJ97HKQ6DK94C63,S6H843DQJT53CAT87,ST85HJTDA72CKQJ92,SA432HA9752D86C54|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DQ",
+  "type": "percentage",
+  "line": "N DA, S D4, N HJ, S H6",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Set up hearts before drawing trumps so a diamond loser goes on the third heart."
+ },
+ {
+  "id": "8ec8af7b-bbd4-42a3-b410-ae59eddf2276",
+  "num": "1.25",
+  "md": "md|3SK4H3DAQ9CAJT9876,SJT9HQT872DKT2C43,SA2HA9654D765CKQ2,SQ87653HKJDJ843C5|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W SJ, N S2, E S3, S SK, S H3, W H2, N HA, E HJ, N H4, E HK, S C6, W H7, S C7, W C3, N CQ, E C5, N H5, E S5",
+  "type": "guaranteed",
+  "line": "S C8, S C9, N CK, N H6, S CT, S S4, N SA, N H9, S D9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Eliminate hearts and spades, then lose the last heart to West, who must lead into the diamond tenace or give a ruff and discard."
+ },
+ {
+  "id": "75323aa6-703b-4046-bfc0-f4e2dc2e9c41",
+  "num": "1.26",
+  "md": "md|3S954HQ3DK4CAKT432,SQ832HJ942DJ9CQ95,SAJTHAKT8DA765CJ7,SK76H765DQT832C86|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W S2",
+  "type": "percentage",
+  "line": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Draw two rounds of trumps; if a trump is still out, take the heart finesse of the ten for a spade discard."
+ },
+ {
+  "id": "4072fe24-1db5-40a0-94c4-278d182c2b79",
+  "num": "1.27",
+  "md": "md|3SAT8HDAQT8762CQ32,SK96HQJT742DJ5CK6,S742HA98DK93CAT54,SQJ53HK653D4CJ987|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 5,
+  "start": "W HQ",
+  "type": "percentage",
+  "line": "N H8, S D2, S DA, N D3, S DQ, N D9, S C2, N CT, S C3, N CA",
+  "constraints": {
+   "W": {
+    "has": [
+     "HQ",
+     "HJ"
+    ],
+    "H": [
+     5,
+     8
+    ]
+   },
+   "E": {
+    "H": [
+     3,
+     6
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "lacks": [
+     "DJ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Ruff the lead to keep the HA as a discard, draw trumps, then lead clubs twice from hand toward the A-10."
+ },
+ {
+  "id": "8d6adbfb-b59f-4dc7-822e-cbacdfbd7f35",
+  "num": "1.28",
+  "md": "md|3SKQJ9HA4DAT98CAJ9,S865HQ8732DK3C765,SAT32HJ95DQJ4CKT8,S74HKT6D7652CQ432|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W H3, N H9, E HT, S H4, E HK, S HA, W H2, N H5",
+  "type": "guaranteed",
+  "line": "S SK, N S2, S SQ, N S3, S S9, N ST, N HJ, S D9, N C8, S CA, S C9, N CT, N CK, S CJ",
+  "constraints": {
+   "W": {
+    "H": [
+     5,
+     5
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Cash the spades ending in dummy, then throw West in with hearts: after his heart winners he must open a minor."
+ },
+ {
+  "id": "59caa39e-6fd8-4b30-a4bf-4a0983b0f029",
+  "num": "1.29",
+  "md": "md|3S63HAKT2D32CQ8642,S85H974DK86CKJ975,SAKT97HQJ83DAQ9CA,SQJ42H65DJT754CT3|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 7,
+  "start": "W H4",
+  "type": "percentage",
+  "line": "N H3, S HA, S D2, N DQ, N DA, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Take the diamond finesse, then ruff a diamond and two spades in hand so the fifth spade is set up even when spades are 4-2."
+ },
+ {
+  "id": "3e72624d-ed7f-4de7-b0b1-e08f1bdfb726",
+  "num": "1.30",
+  "md": "md|3SAT63HK9762D2CQT5,SK95HT5DJT43CAJ76,SQ4HA43DAKQ875C84,SJ872HQJ8D96CK932|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W H5",
+  "type": "percentage",
+  "line": "N H3, S HK, S D2, N DA, N D5, S H6, S H7, N HA, N DK, S C5, N DQ, S CT",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Ruff a diamond early and keep the H2 so the H4 stays as a later entry to the long diamonds."
+ },
+ {
+  "id": "851ca11f-06df-402a-87a9-b9f5906ab008",
+  "num": "1.31",
+  "md": "md|3SKQT2HKQ8765DAC95,S93HJ3DT8762CJ873,SJHT94DKQJ3CAKT62,SA87654HA2D954CQ4|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 5,
+  "start": "W S9, N SJ, E SA, S S2, E S4, S SK, W S3",
+  "type": "percentage",
+  "line": "N C2, S DA, N D3, S C5, N CA, N DK, S ST, N DQ, S SQ, N H4",
+  "constraints": {
+   "E": {
+    "has": [
+     "HA",
+     "SA"
+    ],
+    "S": [
+     5,
+     7
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "East holds the HA; strip the spades from hand first so East's spade return is ruffed high and West cannot promote the HJ."
+ },
+ {
+  "id": "6c77e761-b29d-42fe-a13a-c2020529971f",
+  "num": "1.32",
+  "md": "md|3SKJ75HAQ765DA4CQ3,SQT93H2DK8652CK62,S42HKJT98DQTCAT84,SA86H43DJ973CJ975|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W H2",
+  "type": "percentage",
+  "line": "N H8, S H5, N C4, S CQ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win the trump lead in dummy and lead a club to the queen at once, keeping trump entries to ruff clubs and endplay West."
+ },
+ {
+  "id": "f3fcf034-5f9f-4b2b-a5c6-9b8117a37c50",
+  "num": "1.33",
+  "md": "md|3SAKJ4HA2DKCAKQ876,S97532HK986DQJ9C4,SQHQT43DAT6543C32,ST86HJ75D872CJT95|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W DQ",
+  "type": "guaranteed",
+  "line": "N D3, S DK, S C6, N C2, S HA, N H4, S S4, N SQ, N DA, S H2, N C3, S CA, S SA, N H3, S SK, N D6, S SJ, N D5",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Duck a club at trick two so clubs can be run later even on a 4-1 break, with the suit still an entry to hand."
+ },
+ {
+  "id": "e1b5b8f0-6373-4c34-9de9-96ba9e3e9af0",
+  "num": "1.34",
+  "md": "md|2S62H9853D942CJ743,SAKJ984HK6DK765C2,SQHADAJT83CAKT986,ST753HQJT742DQCQ5|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 5,
+  "start": "W SK, N SQ, E S3, S S2, W SA",
+  "type": "percentage",
+  "line": "N C8, S S6, N CA, S C3, N CK, S C4, N C9, S CJ, S D2, N D8",
+  "constraints": {
+   "W": {
+    "has": [
+     "SA",
+     "SK"
+    ],
+    "S": [
+     5,
+     8
+    ],
+    "hcp": [
+     11,
+     21
+    ]
+   },
+   "E": {
+    "S": [
+     3,
+     6
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Keep the C6 to give two club entries to hand, and lose the first diamond finesse with a low card so the nine can be run next."
+ },
+ {
+  "id": "29c067d2-e67e-4a80-9ac7-2d55e3b0bddb",
+  "num": "1.35",
+  "md": "md|3SA8HKJ32DKQCJT976,SK765HT4DJT983C54,SJT932HAQ9DA2CAK8,SQ4H8765D7654CQ32|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W DJ",
+  "type": "percentage",
+  "line": "N DA, S DQ, N S2, S S8",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Lead low spade to the eight: if it loses to an honour, the ace may drop the other one; otherwise fall back on the club finesse."
+ },
+ {
+  "id": "4793c5c6-0d06-4d83-b8df-542ee2517978",
+  "num": "1.36",
+  "md": "md|3SA9HAKQ98DAKQCAQ4,ST864HJTDJ9CKT986,SJ73H7654D86CJ732,SKQ52H32DT75432C5|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W HJ",
+  "type": "percentage",
+  "line": "N H4, S HQ, S HA, N H5, S CA, N C2, S C4",
+  "constraints": {
+   "W": {
+    "H": [
+     2,
+     2
+    ],
+    "has": [
+     "HJ"
+    ]
+   },
+   "E": {
+    "H": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Cash CA and lead toward the jack; if East shows out, strip diamonds and endplay East with the spade honours."
+ },
+ {
+  "id": "943c3943-c435-4c14-8a03-eaf8640ddccc",
+  "num": "1.37",
+  "md": "md|3SAK6HT8DAJ54CJT65,SJT743HK2DQT6CQ74,SQ5HAJ654D9832CAK,S982HQ973DK7C9832|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S4",
+  "type": "percentage",
+  "line": "N SQ, S S6, N H4, S H8",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Lead a heart toward the eight: if an honour wins it, the ten can later be run for three heart tricks."
+ },
+ {
+  "id": "265b8544-0b5f-4e08-9b36-62ac4bd43643",
+  "num": "1.38",
+  "md": "md|3SAKQJH32DK76CKJ32,S432HQJT7D53CAT54,ST987H654DAT98CQ9,S65HAK98DQJ42C876|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W HQ, N H4, E H9, S H2, W H7, N H5, E HK, S H3, E HA, S SJ, W HT, N H6, S SA, W S3, N S7, E S5, S SK, W S2, N S8, E S6",
+  "type": "percentage",
+  "line": "S C2, N C9",
+  "constraints": {
+   "W": {
+    "has": [
+     "HQ",
+     "HJ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Finesse the club nine, hoping West has the ten as well as the ace."
+ },
+ {
+  "id": "7fe42ed7-3138-4b5c-851b-956036609a59",
+  "num": "1.39",
+  "md": "md|3SKT843HAJ95DT96CJ,S92HQ83DQ2CT76532,SQ75HKT2DKJ87CAK4,SAJ6H764DA543CQ98|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DQ, N DK, E DA, S D6, E D3, S D9, W D2",
+  "type": "percentage",
+  "line": "N DJ, N S5",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win in dummy and lead a low spade, so East winning the ace and giving a ruff costs only one more trick."
+ },
+ {
+  "id": "6497a418-6d35-4a57-8aae-9a3732d6e35d",
+  "num": "1.40",
+  "md": "md|3SAJ43HAK987D73CK2,ST987HT43DAJ62C98,SKQHJ2DKT54CAQJT3,S652HQ65DQ98C7654|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W ST",
+  "type": "percentage",
+  "line": "N SK, S S3, N C3, S CK, S D3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Lead a diamond toward the king (ace onside about half the time), better than playing hearts for Q-10 onside."
+ },
+ {
+  "id": "d650ecdd-d437-4184-bf2b-e99e0f2eca51",
+  "num": "1.41",
+  "md": "md|3S532HKDAK765CKT82,SJHQT87DT32CAJ976,SAK876HA9543DQJ4C,SQT94HJ62D98CQ543|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 6,
+  "start": "W CA",
+  "type": "percentage",
+  "line": "N D4, S C2, N H3, S HK, S D5, N DQ, N H4, S D6, S DA, N DJ, S S2, N SA, N HA, S C8, N H5, S D7",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Cross on the HK and draw a round of trumps, then set up dummy's long heart by ruffing."
+ },
+ {
+  "id": "c7cede08-704f-4138-b8ea-012982839d01",
+  "num": "1.42",
+  "md": "md|3SKJTHJ5DAKQT5CAKT,SQ65HKT987D3C7642,SA9874HD987CQJ983,S32HAQ6432DJ642C5|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 7,
+  "start": "W C2",
+  "type": "percentage",
+  "line": "N C3, S CA, S DA, N D7, S DK, N D8, S SJ, N D9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Test diamonds with two top honours; if West shows out, take the spade finesse to reach dummy and finesse East's jack."
+ },
+ {
+  "id": "4706db82-a51a-4815-b955-e3b584ebefe1",
+  "num": "1.43",
+  "md": "md|3SAQ2HAT43DK54CKT2,S8765H5D9876CA987,SKJT9HQJ2DAQJTCJ3,S43HK9876D32CQ654|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W S8, N S9, E S3, S S2, N HQ, E H6, S H3, W H5, N H2, E H7, S HT, W D6",
+  "type": "guaranteed",
+  "line": "S SQ, N SJ, S D5, N DQ, N DJ, S D4, N DA, S DK, N DT, S SA, N SK, S C2, N ST, S H4, N CJ, S CK",
+  "constraints": {
+   "E": {
+    "S": [
+     2,
+     2
+    ],
+    "D": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Cash the major and diamond winners; East, holding the hearts and the club guard, must give way."
+ },
+ {
+  "id": "462d47b2-c156-46d9-ae5e-ee149b8bf673",
+  "num": "1.44",
+  "md": "md|4SKQ843HT8DKQ76CAQ,SA76HQ32D853C9542,ST2H74DAJT9CKJT87,SJ95HAKJ965D42C63|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W H2, N H4, E HK, S H8, E HA, S HT, W H3, N H7, E H5",
+  "type": "percentage",
+  "line": "S S3, N C7, S D6, N D9, N ST, S SK",
+  "constraints": {
+   "W": {
+    "has": [
+     "SA"
+    ]
+   },
+   "E": {
+    "H": [
+     6,
+     7
+    ],
+    "has": [
+     "HA",
+     "HK"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "West must hold the SA, so ruff, cross to dummy and lead the ten, then finesse the eight later."
+ },
+ {
+  "id": "eb08daee-9243-4bdd-b84c-7fe29cfd5720",
+  "num": "1.45",
+  "md": "md|3SQJ5HAKT54DAK3CA3,SKT8HDT7652CJT987,SA7643HJ32DQ4CKQ4,S92HQ9876DJ98C652|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W CJ, N C4, E C2, S CA, S HA, W D2",
+  "type": "percentage",
+  "line": "N H2, S C3, N CK, N CQ, S H5, S SQ, N SA, N S4, S SJ, S D3, N DQ, N D4, S DA, S DK, N S3, S S5, N S7",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Strip East of his side cards and throw West in with a spade so East must ruff and lead away from the HQ."
+ },
+ {
+  "id": "7e08f225-2e93-44c7-a42a-8488c9340847",
+  "num": "1.46",
+  "md": "md|3SQ54HAQDQJCAQJ542,SKJ76HJT93DT872CT,SAT98HK6DAK643C93,S32H87542D95CK876|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W HJ",
+  "type": "percentage",
+  "line": "N H6, S HA, S CA, N C3, S C2, N C9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win the heart in hand to keep dummy's king as an entry; if the C10 drops, finesse the nine."
+ },
+ {
+  "id": "3b5e9f15-ced2-4333-8089-1bfdbd0d933f",
+  "num": "1.47",
+  "md": "md|3SKJHAK2DAJT98CA82,ST65HQT98DK43CT43,SA832HJ73DQ2CK765,SQ974H654D765CQJ9|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W HT, N HJ, E H4",
+  "type": "percentage",
+  "line": "S H2, N S2, S SJ, S SK, N S3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win the lead with dummy's jack and take the spade finesse at once."
+ },
+ {
+  "id": "78fe04aa-c33e-43c4-ba64-3ca4e3eaf7e1",
+  "num": "1.48",
+  "md": "md|3SJT4HAK52DAKQ5CJT,SKQ8HJ94DJT98CQ87,S732H86D74CAK6532,SA965HQT73D632C94|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W DJ, N D4, E D2",
+  "type": "skip",
+  "skipReason": "the book line relies on West not covering the club queen; 3NT fails double dummy on the book deal, so the line cannot make against the checker",
+  "line": "S DA, S CT, N C2",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Run the club ten, hoping the queen is not covered."
+ },
+ {
+  "id": "af9d1c0d-57eb-478d-ba89-a4ae08b39565",
+  "num": "1.49",
+  "md": "md|3SAKQJT874HAKJ2DAC,S965HQ65DJ95CJ942,S2HT987DKQ876CAQ5,S3H43DT432CKT8763|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 7,
+  "start": "W C2",
+  "type": "guaranteed",
+  "line": "N CA, S DA, N DK, S H2, N DQ, S HJ, N D8, S SA, S SK, N S2, S SQ, N C5, S SJ, N HT, S HA, N H9, S HK, N H8",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Unblock the DA on the club ace so dummy's diamonds take the heart losers."
+ },
+ {
+  "id": "de795a9e-dd58-48f8-801b-a8efe475e9f1",
+  "num": "1.50",
+  "md": "md|3SKQ2HA63DKJ987CA4,SJ74HJT5DQ62CJT98,S653HQ4DAT54CKQ32,SAT98HK9872D3C765|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W CJ",
+  "type": "percentage",
+  "line": "N C2, S CA, S DK, N D4, S DJ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Cash the DK and run the jack; if East wins, he cannot lead hearts safely."
+ },
+ {
+  "id": "2579cbdf-b4a3-4bd8-9578-1a297fd148a1",
+  "num": "3.1",
+  "md": "md|3SAQT876HQ52DAQ5CQ,S92H986DKT4C97532,SKJ3HK43DJ76CAKT6,S54HAJT7D9832CJ84|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W S2",
+  "type": "percentage",
+  "line": "N S3, S SA, S S6, N SK, N H3, S HQ",
+  "constraints": {
+   "W": {
+    "S": [
+     2,
+     2
+    ]
+   },
+   "E": {
+    "S": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Lead a heart toward the queen first; if West wins it, try clubs before falling back on the diamond finesse."
+ },
+ {
+  "id": "63f498fe-049d-47f0-9017-b24b2e9a1bb9",
+  "num": "3.2",
+  "md": "md|4SKT65HK5DKQ987CK4,S98732H92D532C976,SAQJHJT3DJT4CAQ32,S4HAQ8764DA6CJT85|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W H9, N HT, E H8",
+  "type": "percentage",
+  "line": "S H5, N SA, S S5, N SQ, S S6, N SJ, S SK, S ST",
+  "constraints": {
+   "E": {
+    "H": [
+     6,
+     6
+    ],
+    "has": [
+     "DA",
+     "HA",
+     "HQ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Win the heart in dummy and run four spades: East, with the long hearts and the DA, must unguard clubs or hearts."
+ },
+ {
+  "id": "33c41401-cd0d-4d95-a43b-4751a62c8e28",
+  "num": "3.3",
+  "md": "md|3SJ4HA763DK76CAQ92,SQT6HJ98D98432CKJ,SAK932HK4DAQJTC63,S875HQT52D5CT8754|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W D3",
+  "type": "percentage",
+  "line": "N DA, N C3, S CQ, S SJ, N SA",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Club finesse first; once it loses, five spade tricks are needed, so run the jack and finesse the nine against QTx with West."
+ },
+ {
+  "id": "b7cd7a63-4911-48e5-8956-e8c922c5032a",
+  "num": "3.4",
+  "md": "md|3S2HAK6DK842CAKJT9,ST43HT8743DQ97C42,SAQ765HJ2DT53CQ53,SKJ98HQ95DAJ6C876|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W H4, N HJ, E HQ, S HK",
+  "type": "skip",
+  "skipReason": "the book line (diamond to the king) fails on the given deal: East holds both the DA and the SK, so no spec can show it making"
+ },
+ {
+  "id": "5e3aa192-c112-476b-ad97-cfff9d364649",
+  "num": "3.5",
+  "md": "md|3SA72H97532DT3CA84,SJT96HQJ4DJ976CJ6,SQ3HAKT8DK4CKQ953,SK854H6DAQ852CT72|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W SJ, N SQ, E SK",
+  "type": "percentage",
+  "line": "S S2, S SA, N S3, N HA, S H3, N C3, S CA, S H2, N HT",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Duck the first spade to keep West off lead, then take the heart finesse into the safe hand."
+ },
+ {
+  "id": "d37c906c-801b-4a4c-9295-bdbe8551a0de",
+  "num": "3.6",
+  "md": "md|2SQJT74HT832DQ8CK5,S9HAKQ76DKJT4CAJ9,SAK63HJ94DA75CQ62,S852H5D9632CT8743|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 3,
+  "start": "W HK, N H4, E H5, S H2, W HQ, N H9, E C3, S H3, W HA, N HJ, E C4, S H8, W H7, N SA, E D2, S HT",
+  "type": "skip",
+  "skipReason": "the book line fails against best defence on the given deal: West can win the club lead toward the queen and return a club, so his CJ takes a trick"
+ },
+ {
+  "id": "c51c9c70-8443-411c-8a56-298fb1c9f5fe",
+  "num": "3.7",
+  "md": "md|3SAQ98764HTDAKQ9C9,STHKQ872DJ8432C85,SK5HAJ93DT7CKJT76,SJ32H654D65CAQ432|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W HK, N HA, E H4, S HT",
+  "type": "percentage",
+  "line": "N HJ, S C9, N D7, S DA, S S4, N SK, N H9, S D9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Loser-on-loser with the HJ sets up the H9 for the fourth diamond."
+ },
+ {
+  "id": "f39864f3-0eab-4e87-9ef7-447651f88b63",
+  "num": "3.8",
+  "md": "md|3S5H72DAK9763CAKJT,SJ9HQJT85DQT84C73,SAT743HAK43D2CQ96,SKQ862H96DJ5C8542|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W HQ",
+  "type": "percentage",
+  "line": "N HA, S H2, N D2, S DA, S D3, N S3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Give up a diamond early while dummy still has trumps, so one more ruff sets up the suit."
+ },
+ {
+  "id": "8947b1b5-34a6-49bd-8345-15ae7cb15925",
+  "num": "3.9",
+  "md": "md|3S43HAQ2DA63CAKQ94,SKJ8HK8765D5CJ765,SAT965H943DK9842C,SQ72HJTDQJT7CT832|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W H6, N H3, E HT, S HQ",
+  "type": "percentage",
+  "line": "S D3, N DK, N D9, S DA",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Lead to the DK and run the nine, keeping the DA as an entry to try clubs if diamonds are 4-1."
+ },
+ {
+  "id": "777bb739-e498-41ab-9ae6-889c4dcca65d",
+  "num": "3.10",
+  "md": "md|2SAJ9765HQ2DCAKQT5,SKHJ64DT8653C8643,SQ82HK9873DKJ92CJ,ST43HAT5DAQ74C972|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W D5, N DJ, E DQ, S S5",
+  "type": "percentage",
+  "line": "S H2, N HK, S SA",
+  "constraints": {
+   "E": {
+    "has": [
+     "DA",
+     "DQ"
+    ],
+    "hcp": [
+     0,
+     11
+    ]
+   },
+   "W": {
+    "hcp": [
+     0,
+     11
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Locate the HA first: a passed East with DAQ and HA cannot hold the SK, so play for the drop."
+ },
+ {
+  "id": "7f194688-9768-47c5-8488-4111206db3a7",
+  "num": "3.11",
+  "md": "md|4S5HKJ98762DQ762C7,SJ64HQ3DKJ93CAKT2,SAT32H54D8CJ98543,SKQ987HATDAT54CQ6|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 3,
+  "start": "W CK, N C3, E C6, S C7, W H3, N H4, E HA, S H2, E HT",
+  "type": "skip",
+  "skipReason": "solution gives no clear line (the book answer is only stated, not explained)"
+ },
+ {
+  "id": "e2430ce3-5c38-43f6-a9ed-505479fafecb",
+  "num": "3.12",
+  "md": "md|3S4H5DA87654CKQJ96,SKQ876HDJT32CA432,SAT2HAJ943DKQCT87,SJ953HKQT8762D9C5|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 5,
+  "start": "W SK, N SA, E S3, S S4, N C7, E C5, S CK, W C2, S D4, W D2, N DK, E D9, N DQ, E H8, S D5, W D3",
+  "type": "percentage",
+  "line": "N S2, S C6, S DA, N ST, S D6, N C8, N HA, S H5",
+  "constraints": {
+   "W": {
+    "S": [
+     5,
+     7
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Ruff a spade, pitch dummy's spade on the DA and ruff a diamond, then play on hearts keeping trump control."
+ },
+ {
+  "id": "3ae544c7-7b87-49d0-bb8e-382790305fbf",
+  "num": "3.13",
+  "md": "md|2SQ5HKJT976DQ876C3,ST98HA3D32CAJT876,SA432HQ85DAT95CK4,SKJ76H42DKJ4CQ952|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W CA, N C4, E CQ, S C3, W ST, N SA, E S6, S S5, N CK, E C2, S SQ, W C6, N S2, E SJ, S H6, W S8, S HK, W HA, N H5, E H2, W S9, N S3, E S7, S H7, S H9, W H3, N HQ, E H4, N S4, E SK, S HT, W C7",
+  "type": "percentage",
+  "line": "S D6, N DA, N D5, S D7",
+  "constraints": {
+   "W": {
+    "has": [
+     "HA",
+     "CA"
+    ],
+    "lacks": [
+     "DK"
+    ],
+    "hcp": [
+     0,
+     11
+    ]
+   },
+   "E": {
+    "has": [
+     "DK"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "West, a passed hand with HA and CA, cannot have the DK: lead to the ace and then up to the queen."
+ },
+ {
+  "id": "ac57efcd-d752-4798-aa83-74330ea5cf9e",
+  "num": "3.14",
+  "md": "md|3SQJ8765HAKQJ2D2C7,SA9H9763DQT3CQJT3,SHT54DAKJ7654CA54,SKT432H8D98CK9862|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W CQ",
+  "type": "percentage",
+  "line": "N CA, N H4, S HA, S HK",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Test trumps with the ace and king before choosing between a diamond ruff and a diamond finesse."
+ },
+ {
+  "id": "c8a0dae7-0322-427c-bdfe-bc31f47e5909",
+  "num": "3.15",
+  "md": "md|3SAKQJ43HAK93DA7CA,ST75HQT62DKJTCJ97,S98H754DQ9865CK43,S62HJ8D432CQT8652|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W H2, N H4, E HJ",
+  "type": "percentage",
+  "line": "S HA, S CA, N C3, S HK, N H5, S H3, N H7, S H9, N S9",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Unblock the CA, duck a heart, then ruff a heart with dummy's nine, which is also the entry to the CK."
+ },
+ {
+  "id": "46cefdf1-2860-4b7b-b6a9-a5cfb43beeab",
+  "num": "3.16",
+  "md": "md|3S53HA98765DA32CAK,SA986HT3D864CQJ54,SKJ2HQJ2DT97CT987,SQT74HK4DKQJ5C632|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W D8, N D9, E DJ, S D2, E DK, S DA, W D4, N D7, S S3, W S6",
+  "type": "percentage",
+  "line": "N SK, N HQ",
+  "constraints": {
+   "E": {
+    "has": [
+     "DK",
+     "DQ",
+     "DJ"
+    ],
+    "hcp": [
+     0,
+     11
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "East needs the HK for the contract to make, so as a passed hand he cannot also hold the SA: play the king, then finesse in hearts."
+ },
+ {
+  "id": "8e2b214d-0dca-410f-a65f-ab14bba2beb8",
+  "num": "3.17",
+  "md": "md|3SAKT98HAK2DKQCA97,S63HQ74DAT32CT432,SJ2HJT983D65CKQJ8,SQ754H65DJ9874C65|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W C2",
+  "type": "percentage",
+  "line": "N C8, S CA, S DK, N D5",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Knock out the DA, then try the hearts and fall back on the spade finesses."
+ },
+ {
+  "id": "94d8a543-ffed-4abe-af77-327a9df5d213",
+  "num": "3.18",
+  "md": "md|3SAKHA742DA7632CJ2,SJ9762HKT8DJ5CK73,SQ5HQ65DQ4CAQT864,ST843HJ93DKT98C95|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S6, N S5, E S3, S SA, S CJ, W C7, N C4, E C5, S C2, W C3",
+  "type": "percentage",
+  "line": "N CA, N CQ, S SK",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Cash the CA, then lead the CQ shedding the SK so the SQ becomes an entry to the clubs."
+ },
+ {
+  "id": "60b2068d-e2c3-4b16-af36-e1c209e21e54",
+  "num": "3.19",
+  "md": "md|1SAQJ5HT874DAK5CA2,S83H62DJ973CJ9876,SKT2HA3DT842CK543,S9764HKQJ95DQ6CQT|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W H6, N HA, E H5, S H4, N H3, E HJ, S H7, W H2, E D6, S DA, W D7, N D2, S H8, W S3, N ST",
+  "type": "percentage",
+  "line": "N SK, S S5, N D4, S DK, S HT, N S2, N C3, S CA, S SA",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Ruff the last heart and run trumps to squeeze West in the minors."
+ },
+ {
+  "id": "5d25754b-cc53-460d-87de-c944c97d3242",
+  "num": "3.20",
+  "md": "md|2SJT98432HAKQDTCA3,SAKQ7H932DA54CKQ2,SHJT876DQJ876CT54,S65H54DK932CJ9876|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 2,
+  "start": "W CK, N C4, E C9, S C3, W CQ, N C5, E C6, S CA",
+  "type": "percentage",
+  "line": "S DT",
+  "constraints": {
+   "W": {
+    "hcp": [
+     15,
+     18
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "A scissors coup: lead a diamond at once to cut the defenders' club ruff."
+ },
+ {
+  "id": "f6ae1452-d13c-4f1c-acdb-dc955fe95fea",
+  "num": "3.21",
+  "md": "md|3SAJHKQ987DK5CA854,SKT753HJ2DJ9876C6,S64HAT43DAQ4CKT32,SQ982H65DT32CQJ97|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W S5, N S6, E SQ",
+  "type": "guaranteed",
+  "line": "S SA, S HK, N H3, S HQ, N H4, S DK, N D4, S D5, N DA, N DQ, S SJ, N S4, S H7, S H8, N HT, N C2",
+  "constraints": {
+   "W": {
+    "H": [
+     2,
+     2
+    ]
+   },
+   "E": {
+    "H": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Eliminate spades and diamonds, then lead low clubs toward the A8 so any club layout costs only one trick."
+ },
+ {
+  "id": "fb4691b4-adb8-414b-92e2-58321e81b94b",
+  "num": "3.22",
+  "md": "md|3SAKQJ5H9DA5CAQT54,S874HQDKJ987CJ632,S963HA8765D432CK9,ST2HKJT432DQT6C87|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 7,
+  "start": "W HQ, N HA, E H2, S H9, N S3, E S2, S SA, W S4, S SK, W S7, N S6, E ST",
+  "type": "percentage",
+  "line": "S C4, N C9, N CK, N D2, S DA, S CA, N D3, S CQ, N D4, S D5, N S9, N H5, S SJ, S SQ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Run clubs through West for two diamond discards, then ruff the last diamond."
+ },
+ {
+  "id": "30f4ae90-916d-4f3d-94d6-5416ac33a898",
+  "num": "3.24",
+  "md": "md|3SQJ63HA543D6CA983,SAK92HJ98DJ87CQ65,S75HKQ2DAQT2CKJT4,ST84HT76DK9543C72|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S2, N S5, E ST, S SQ",
+  "type": "percentage",
+  "line": "S H3, N HK, N CJ, S C3",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Take the club finesse so that only West can win it, then test hearts before the diamond finesse."
+ },
+ {
+  "id": "fbd2fdad-7ad4-4bea-b854-54e2b85c0c16",
+  "num": "3.25",
+  "md": "md|3SAK65HQJ875DT8C43,SQT43HA4DQ65CQT96,SJ987HKT96D2CAK75,S2H32DAKJ9743CJ82|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W D5, N D2, E DK, S D8, E S2",
+  "type": "guaranteed",
+  "line": "S SA, S DT, N H6, N CA, S C3, N CK, S C4, N C5, S H5, S H7",
+  "constraints": {
+   "E": {
+    "S": [
+     1,
+     1
+    ],
+    "H": [
+     2,
+     2
+    ],
+    "D": [
+     7,
+     7
+    ],
+    "C": [
+     3,
+     3
+    ],
+    "has": [
+     "DA",
+     "DK"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Strip East's clubs and diamonds before giving up the trump ace, so East is endplayed after his ruff."
+ },
+ {
+  "id": "81ea0875-bec4-4d43-891a-e6b7d9f2fcff",
+  "num": "4.1",
+  "md": "md|3S942HKT76DACAKQ94,SQTHJ432D763CJT52,SA75HAQ95DKJ84C63,SKJ863H8DQT952C87|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W D7, N D4, E D9, S DA, S H6, W H2, N HQ, E H8",
+  "type": "percentage",
+  "line": "N D8, S HT, S HK, N H5, S H7, N HA, N H9, S S2, N C3, S C4",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Ruff a diamond high and lead the HK to see the trump break; finesse the nine if East shows out."
+ },
+ {
+  "id": "03e219c0-94db-4c71-86b1-14f638078b5f",
+  "num": "4.2",
+  "md": "md|1STHQT9876DAQTCA93,S92HAKDKJ9876CT54,SAQ7643HJ32D4CKJ2,SKJ85H54D532CQ876|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W HK, N H2, E H4, S H6, W HA, N H3, E H5, S H7, W S9",
+  "type": "guaranteed",
+  "line": "N SA, S ST, N S3, S H8, S DQ, N D4, N C2",
+  "constraints": {
+   "W": {
+    "S": [
+     1,
+     2
+    ],
+    "D": [
+     5,
+     7
+    ],
+    "has": [
+     "HA",
+     "HK",
+     "DK"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Strip the spades and exit with a diamond to West, who must then lead a club or a diamond into the tenaces."
+ },
+ {
+  "id": "e49849bc-ca81-476e-bf60-87f55596dc7f",
+  "num": "4.3",
+  "md": "md|4SKQT984HKQJD4CA32,SAJ53H92D98732C94,S72HA8743D65CK875,S6HT65DAKQJTCQJT6|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W D3, N D5, E DT, S D4, E DA",
+  "type": "guaranteed",
+  "line": "S S4, N D6, S S8, N S2, N S7, S SK, N CK, S C3, N H4, S HK, S HQ, N H3, S CA, N C8, S SQ, N H8, S ST, N C7, S HJ, N HA, N C5, S C2, N H7, S S9",
+  "constraints": {
+   "W": {
+    "S": [
+     4,
+     4
+    ],
+    "has": [
+     "SA",
+     "SJ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "With AJxx of trumps over you, lead a low trump first so that the diamond force can be taken only once."
+ },
+ {
+  "id": "38455f54-0b66-408b-becd-55a22c69be3d",
+  "num": "4.4",
+  "md": "md|2SAHKQJ532DAK4CAK4,SHT4DT86CQJT97532,SQT87532HADJ9732C,SKJ964H9876DQ5C86|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 7,
+  "start": "W CQ",
+  "type": "percentage",
+  "line": "N S2, S CA, S DA, N D2, S H2, N HA, N D3, S DK",
+  "constraints": {
+   "W": {
+    "C": [
+     7,
+     8
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "The only chance is to drop a singleton or doubleton DQ, keeping the HA as the entry to the long diamonds."
+ },
+ {
+  "id": "3c538850-7ab7-4e00-a721-32b1aef24b0d",
+  "num": "4.5",
+  "md": "md|3SAT84HA5DA76CAQ82,SKJ53H84DQJT4CT63,SQHKT972D3CKJ9754,S9762HQJ63DK9852C|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 7,
+  "start": "W DQ",
+  "type": "guaranteed",
+  "line": "N D3, S DA, S C2, N CJ, N H2, S HA, S H5, N HK, N SQ, S SA, S S4, N C7, N C5, S CQ, S S8, N C4, N CK, S C8, N HT, S CA, S ST, N H9, S D7, N C9, N H7, S D6",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Hearts must be ruffed good in hand, so keep the CA and CQ as ruffers and draw trumps through dummy first."
+ },
+ {
+  "id": "9e7958eb-54d5-4bbb-abed-d1e5d752b913",
+  "num": "4.6",
+  "md": "md|1SQJ5HDAKQ43CAQ754,S9642HKT73DT9CKJ2,SATHAQJ984D2C9863,SK873H652DJ8765CT|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S2, N ST, E SK, S S5, E S3, S SJ, W S4, N SA, N C9, E CT, S CQ, W CK, W S9",
+  "type": "guaranteed",
+  "line": "N H4, S SQ, S C4, N C3",
+  "constraints": {
+   "W": {
+    "S": [
+     4,
+     4
+    ],
+    "has": [
+     "CK"
+    ]
+   },
+   "E": {
+    "S": [
+     4,
+     4
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Give up the club trick at once, before cashing the CA, so the long clubs and the HA entry stay connected."
+ },
+ {
+  "id": "fa2f992f-d383-4eb0-aa5e-4d33d47b5b7d",
+  "num": "4.7",
+  "md": "md|1S94HAT943DAQJCQT2,SKQT52HJ2D84CK953,SJ3HK65DKT32CA764,SA876HQ87D9765CJ8|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W SK, N S3, E S8, S S4, W SQ, N SJ, E S6, S S9, W D8",
+  "type": "percentage",
+  "line": "N DT, S DQ, S DJ, N D3, S H4, N HK, N H6",
+  "constraints": {
+   "W": {
+    "S": [
+     5,
+     6
+    ],
+    "H": [
+     2,
+     3
+    ],
+    "has": [
+     "SK",
+     "SQ"
+    ]
+   },
+   "E": {
+    "H": [
+     2,
+     3
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Strip diamonds and throw West in with the doubleton heart honour so he must lead a club or give a ruff and discard."
+ },
+ {
+  "id": "bcaa4879-59bc-4474-9823-523d6f464ceb",
+  "num": "4.8",
+  "md": "md|3SAJ96543HKJD8765C,SH9876DQT42CQT832,SK2HAQTDAK3CA7654,SQT87H5432DJ9CKJ9|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 7,
+  "start": "W H9",
+  "type": "percentage",
+  "line": "N HQ, S HJ, N C4, S S3, S S4, N SK, N S2, S S9, S D5, N DA, N C5, S S5, S D6, N DK, N CA, S D7, N C6",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Ruff a club early so that, if East has all four trumps, declarer can shorten himself enough for a trump coup."
+ },
+ {
+  "id": "48fed9ef-bc7e-47de-9838-fd950cf4ed8b",
+  "num": "4.9",
+  "md": "md|2SA76HAKQT9DA4CKT3,SK98H765DKQJ72CAJ,SQJ432HJ43D653C75,ST5H82DT98CQ98642|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W DK, N D3, E D8",
+  "type": "percentage",
+  "line": "S D4, N D5, S DA, S HA, N H3, S HK, N H4, S S6, N S2",
+  "constraints": {
+   "W": {
+    "D": [
+     4,
+     7
+    ],
+    "hcp": [
+     11,
+     21
+    ]
+   },
+   "E": {
+    "hcp": [
+     0,
+     5
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Duck the diamond lead to cut East off, then lose the spade to West so East can never lead a club through."
+ },
+ {
+  "id": "bf786223-e42e-4a82-a045-ffed586f6404",
+  "num": "4.10",
+  "md": "md|3SAT943HA2DQ93CAQ4,S876HQJT76DA87C76,SKQJ2H43DKT4CJ832,S5HK985DJ652CKT95|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W HQ, N H3, E H9, S HA",
+  "type": "percentage",
+  "line": "S S3, N SK, N SQ, S S4, N SJ, S S9, N C2, S CQ, S CA, N C3, S H2, N H4",
+  "constraints": {
+   "W": {
+    "S": [
+     3,
+     3
+    ],
+    "has": [
+     "HQ",
+     "HJ"
+    ]
+   },
+   "E": {
+    "S": [
+     1,
+     1
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Draw trumps, take the club finesse, cash the CA and exit in hearts so the defenders must open clubs or diamonds."
+ },
+ {
+  "id": "718c9041-4ee5-48d0-ad9c-ec5a243da072",
+  "num": "4.11",
+  "md": "md|2SKJ3HAJ9DKJ2CA943,S97HKQ5DAQCQJT876,SAQT2HT643D9753CK,S8654H872DT864C52|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W CQ, N CK, E C2, S C3, N H3, E H2, S HJ, W HK, W CT, N D3, E C5, S C4, W S9",
+  "type": "percentage",
+  "line": "N S2, S SJ, S S3, N SQ, N H4, S HA, S H9, N H6",
+  "constraints": {
+   "W": {
+    "S": [
+     2,
+     2
+    ],
+    "C": [
+     6,
+     7
+    ],
+    "has": [
+     "HK",
+     "HQ"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Cash West out of spades, then throw him in with the HQ so he must lead a minor into a tenace."
+ },
+ {
+  "id": "670fe573-e844-4414-983b-271d28d50027",
+  "num": "4.12",
+  "md": "md|2SA87H654DAKQ9876C,S653HTDJCAJT98765,SKQJT9HAQ32D2CKQ4,S42HKJ987DT543C32|",
+  "declarer": "S",
+  "trump": "D",
+  "level": 7,
+  "start": "W CA, N C4, E C2, S D6, S DA, W DJ, N D2, E D3, S DK, W C5",
+  "type": "percentage",
+  "line": "N H3, S S8, N SK, N CK, S D7, S S7, N SQ, N CQ, S D8",
+  "constraints": {
+   "W": {
+    "C": [
+     7,
+     8
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Shorten your trumps with club ruffs, using spade entries, so that you end over East's T5 with Q9."
+ },
+ {
+  "id": "4c41b356-9c4e-4d4a-9c25-ecb956ba3fd6",
+  "num": "4.13",
+  "md": "md|2SAHQ2DQJ765CAQ973,SKQJ75HT9543D43CK,S32HKJ76DATCJT654,ST9864HA8DK982C82|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 5,
+  "start": "W SK",
+  "type": "percentage",
+  "line": "N S3, S SA, S HQ, N H6",
+  "constraints": {
+   "W": {
+    "S": [
+     5,
+     6
+    ],
+    "H": [
+     5,
+     6
+    ],
+    "has": [
+     "SK",
+     "SQ"
+    ],
+    "hcp": [
+     0,
+     11
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Lead the HQ to learn where the HA is; then strip and exit in clubs to endplay East if the CK does not drop."
+ },
+ {
+  "id": "57969dcb-6cca-4b96-a060-f9efd67423c7",
+  "num": "4.14",
+  "md": "md|1SAKT2HDAK8643CK62,S7643HKTDQTCT9874,SQJ98HAJ9854DCQJ3,S5HQ7632DJ9752CA5|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W CT, N CJ, E CA, S C2, E C5",
+  "type": "guaranteed",
+  "line": "S C6, N CQ, N HA, S CK, N H4, S S2, S DA, N C3, S DK, N H5, S D6, N S9, N HJ, S ST, S D8, N SQ, N H9, S SA, S D4, N SJ, N S8, S SK, S D3, N H8",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Throw the CK on the HA, cash the top diamonds early, then complete a high crossruff."
+ },
+ {
+  "id": "e2f6212e-7a93-48ee-849c-8023b9ff98c3",
+  "num": "4.15",
+  "md": "md|3SQ972HQ97DAK2CQT3,SJ8654HA843DT754C,SA3HT2DJ63CAK9754,SKTHKJ65DQ98CJ862|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W S5",
+  "type": "percentage",
+  "line": "N SA, S S2, N C4",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Win the SA, lead a club to the Q and duck the next club to East, keeping dummy's long clubs reachable."
+ },
+ {
+  "id": "8a6b2839-b1ba-48c0-aca5-ceb435031b93",
+  "num": "4.16",
+  "md": "md|3S3HAQT9765DJ54CKJ,SA987HJ4DK98CT965,SQJT2HKDQ76CAQ742,SK654H832DAT32C83|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W C5, N C2, E C8, S CK",
+  "type": "percentage",
+  "line": "S HA, N HK, S HQ, N S2, S HT, N C4, S CJ, N CA",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Play for the HJ to drop in two rounds, then overtake the CJ to run the clubs."
+ },
+ {
+  "id": "65116d5a-8225-43db-8e7d-346a49b2048b",
+  "num": "4.17",
+  "md": "md|3SAKQJ32H3DAJ742CA,S654HJ9DKQT3CKQJ2,S987HAK764D65C765,STHQT852D98CT9843|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 5,
+  "start": "W CK",
+  "type": "guaranteed",
+  "line": "N C5, S CA, S H3, N HA, N D5, S DA, S D2, N D6, N S9, S DJ, S S3, N C7, S D7, N S8, N HK, S D4, N C6, S S2, S SA, N S7, S SK, N H7, S SQ, N H6, S SJ, N H4",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Concede an early diamond while dummy still has trumps; an overruff costs nothing at 5S."
+ },
+ {
+  "id": "18b4aabe-8cc5-49a9-9ec3-4f78470642e9",
+  "num": "4.18",
+  "md": "md|1SAK654H85D2CAT654,SQHKJ93DJ943CK972,SJ732H62DAK876CJ3,ST98HAQT74DQT5CQ8|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W H3, N H2, E HA, S H5, E H7, S H8, W H9, N H6, W D3",
+  "type": "percentage",
+  "line": "N DA, S D2, N D6, S S4, S SA, N S2, S S5, N SJ, N D7, S S6, S SK, N S3",
+  "constraints": {
+   "E": {
+    "H": [
+     5,
+     6
+    ],
+    "has": [
+     "HA"
+    ]
+   },
+   "W": {
+    "H": [
+     3,
+     4
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Set up dummy's diamonds by ruffing, needing trumps 2-2 or a singleton SQ."
+ },
+ {
+  "id": "72236fb4-df2e-471b-abf7-385ff149180c",
+  "num": "4.19",
+  "md": "md|3SQJT54HAQ42DAQ3C5,S3HK85D874CQJT862,SAK876HJ3DJ965CA3,S92HT976DKT2CK974|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 6,
+  "start": "W CQ",
+  "type": "percentage",
+  "line": "N CA, S C5, N C3, S S4, S SJ, N S6, S S5, N SK, N D5, S DQ, S H2",
+  "constraints": {
+   "W": {
+    "S": [
+     1,
+     1
+    ]
+   },
+   "E": {
+    "S": [
+     2,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Draw trumps ending in dummy, finesse diamonds, then lead a heart to the J, keeping a squeeze chance."
+ },
+ {
+  "id": "288fbb72-6361-489d-9b28-d7f3596eb5c3",
+  "num": "4.20",
+  "md": "md|3SKHAQJT3D64CKT765,SJ85HK854DJ9753C3,SAT43H72DAKQCAJ98,SQ9762H96DT82CQ42|",
+  "declarer": "S",
+  "trump": "C",
+  "level": 6,
+  "start": "W D5, N DA, E D2",
+  "type": "percentage",
+  "line": "S D4, N S3, S SK, S C5, N CA, N S4, S C6, S D6, N DK, N DQ, S H3, N CJ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Eliminate spades and diamonds, then lose the club to whoever must give a ruff and discard or lead into the hearts."
+ },
+ {
+  "id": "a48a5c36-19bf-494d-a3b5-9df03eb8ca70",
+  "num": "4.21",
+  "md": "md|3SAKHAJ5DAJT93CQ54,ST932HQT843D8CK32,SJ876H62DQ54CAJT9,SQ54HK97DK762C876|",
+  "declarer": "S",
+  "trump": null,
+  "level": 3,
+  "start": "W H4, N H2, E HK",
+  "type": "percentage",
+  "line": "S HA, S CQ, N CA, N DQ, S D3, N D4, S D9, S C4, N CJ, N D5, S DJ",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Use the CA and then a club finesse as entries for two diamond finesses against East."
+ },
+ {
+  "id": "b27b774f-1733-41af-903f-c353ae3cf10e",
+  "num": "4.22",
+  "md": "md|3SQ987654HAK2DCAQ6,SHQT943DJT932CK94,SAKHJ865DK876C753,SJT32H7DAQ54CJT82|",
+  "declarer": "S",
+  "trump": "S",
+  "level": 4,
+  "start": "W DJ, N D6, E D5, S S4",
+  "type": "percentage",
+  "line": "S HA, N H5, S S5, N SA, N H6",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Test trumps; if East has all four, try to set up a heart trick before relying on the club finesse."
+ },
+ {
+  "id": "3c746b20-f61b-4dee-9636-d58412c5b88b",
+  "num": "4.23",
+  "md": "md|3SAQT3HAQJ95D4CA82,S875H2DQ9832CJ976,S42HKT876DAJ5CQ43,SKJ96H43DKT76CKT5|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 6,
+  "start": "W D3",
+  "type": "percentage",
+  "line": "N DA, S D4, N D5, S H5, S C2, N CQ",
+  "constraints": {
+   "W": {
+    "H": [
+     1,
+     2
+    ]
+   },
+   "E": {
+    "H": [
+     1,
+     2
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "Lead a club toward the Q early, keeping dummy's trumps as entries for two spade finesses if the CK is wrong."
+ },
+ {
+  "id": "2a7e8f41-541b-4f3f-9ed4-e00aa92c9c94",
+  "num": "4.24",
+  "md": "md|3S54HAQJ43DJ8CA943,SKT976H87DKT754C5,SAQ32HK65DQ3CK872,SJ8HT92DA962CQJT6|",
+  "declarer": "S",
+  "trump": "H",
+  "level": 4,
+  "start": "W D5, N D3, E DA, S D8, E D2, S DJ, W DK, N DQ, W C5",
+  "type": "percentage",
+  "line": "N C2, S CA, S S4, N SQ, N SA, S S5, N S3, S H3, S HA, N H5, S H4, N HK, N S2",
+  "constraints": {
+   "E": {
+    "C": [
+     4,
+     4
+    ],
+    "has": [
+     "CQ",
+     "CJ",
+     "CT",
+     "C6"
+    ]
+   }
+  },
+  "testLayouts": [],
+  "note": "With the SK onside, ruff out spades and draw trumps; dummy's last spade squeezes East."
+ },
+ {
+  "id": "6b458de3-cf01-4889-8a55-1934233540db",
+  "num": "4.25",
+  "md": "md|1SAQHA62DA8432CAQJ,SJT9872HT987DJ9C3,SK54HK543DKTCK654,S63HQJDQ765CT9872|",
+  "declarer": "S",
+  "trump": null,
+  "level": 6,
+  "start": "W SJ, N S4, E S3, S SA, S CA, W C3, N C4, E C2, S CQ, W S7, N C5, E C7",
+  "type": "percentage",
+  "line": "S CJ, N C6, S SQ, N S5, S D2, N DT",
+  "constraints": {},
+  "testLayouts": [],
+  "note": "Cash the black winners you can, then duck a diamond, keeping the heart and diamond guards for a later read."
+ }
+]

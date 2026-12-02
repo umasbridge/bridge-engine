@@ -13,9 +13,12 @@ in node and in the browser. The goal of this repo is to make the computer an exp
 | `src/lin.js` | `parseDeal`, `parseAuction`, `parseContractOpt`, `parseLead`, `parseScriptCards` (BBO LIN) |
 | `src/dd.js` | `loadSolver()` (lazy-loads `dds/`, returns a `Dds`), `ddSuggest`, `ddCardScores`, `calcDdTable` |
 | `dds/` | Emscripten build of Bo Haglund's DDS (wasm embedded in `dds.js`). Don't edit. |
+| `src/adaptive.js` | **Bridge Master deals.** `bridgeMasterStep(dds, ctx, state, card)` before each declarer-side card: when the card is wrong (guaranteed problem: fails in a fitting layout where the book's card makes; percentage problem: differs from the book's card and such a layout exists), moves the defenders' unplayed cards to the nearest fitting layout that beats it. `findBridgeMasterSpec(problemId)` loads specs. Imported by path (`/bridge-engine/src/adaptive.js`), not via `index.js` |
+| `data/bridge-master/*.json` | Bridge Master specs per book, keyed by `bp_problems.id`: type, the book's line (declarer-side cards), constraints on the defenders' hands, test layouts, own-words note. Built from the solutions by subagents; no book prose |
 | `index.js` | Re-exports everything |
 | `test/smoke.mjs` | `npm test`: plays known deals and checks the engine's cards |
 | `test/cases.mjs` | Regression positions where the engine once went wrong |
+| `test/bridge-master.mjs` | `node test/bridge-master.mjs`: each Bridge Master spec's book line must make with the adaptive deal on and never move the cards; lists which alternatives are punished (`BM_DEVIATIONS=0` skips that, `BM_FILTER=<num>`). `GAP` lines (info): fitting layouts where a guaranteed line's card fails but some card makes double dummy, often a missing constraint |
 | `test/book.mjs` + `test/book-cases.json` | `npm run test:book` (~80s). Book-problem defence corpus (~950 positions from bsd-problems' `bp_problems`: defence problems, plus defensive moments in declarer-play problems). Deals, plays and own-words notes only, no book prose. Runs with STD carding (the books' agreement). Results by `ddClass` (dd-decisive / dd-equal / dd-contrary); `known: true` = not solved yet. `BOOK_FILTER=…`, `BOOK_VERBOSE=1`, `BOOK_REFLAG=1` (rewrite known flags after an engine change; check the FAIL list first) |
 
 ## How selectCard decides
