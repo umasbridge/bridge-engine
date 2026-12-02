@@ -288,8 +288,8 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
 // A defender's card for book declarer-play problems: the double-dummy best,
 // and among equally good cards the natural one (no card-selection engine):
 //   lead          top of a sequence (the solver lists a group by its top card)
-//   second hand   the cheapest card that beats every card this defender can't
-//                 see, else low
+//   second hand   low; a sure winner (beats every card this defender can't
+//                 see) is taken unless ducking leaves declarer a harder guess
 //   third hand    high against a hidden fourth hand (lowest of touching cards),
 //                 unless partner's card is a sure winner; against dummy fourth,
 //                 the cheapest card that beats the trick and dummy's cards
@@ -316,8 +316,14 @@ function ddDefenderCard(dds, state) {
   const unseenTop = topUnseen(state, led);
   const beat = follow.filter(c => beatsTrick(state, c));
   if (pos === 1) {
+    // A sure winner is taken unless ducking makes declarer's next play harder
+    // (a guess) than winning does (1.29: West's DK over dummy's D2 would spare
+    // declarer the diamond finesse).
     const sure = beat.filter(c => rv(c) > unseenTop);
-    return sure.length ? low(sure) : low(follow);
+    if (!sure.length) return low(follow);
+    const take = low(sure), duck = low(follow);
+    if (duck === take || rv(duck) > unseenTop) return take;
+    return declarerNextRate(dds, state, duck) < declarerNextRate(dds, state, take) ? duck : take;
   }
   if (pos === 2) {
     const partnerWinning = currentWinnerSeat(state) === partnerOf(state.turn);
@@ -345,6 +351,25 @@ function ddDefenderCard(dds, state) {
     return pick;
   }
   return beat.length ? low(beat) : low(follow);
+}
+
+// After this defender's card, the chance declarer's side's next card makes the
+// contract when it must play one card for every layout it can't tell apart
+// (the defenders' unseen cards reshuffled; no constraints): the best single
+// card's share of the layouts.
+function declarerNextRate(dds, state, card, count = 24) {
+  const after = cloneState(state);
+  applyCard(after, card);
+  if (isComplete(after) || sideOf(after.turn) !== sideOf(after.declarer)) return 1;
+  const ctx = { spec: {}, defenders: defendersOf(after.declarer) };
+  const makes = new Map();
+  let n = 0;
+  for (const layout of fittingLayouts(ctx, after, { count, seed: 7 })) {
+    const scores = ddCardScores(dds, withLayout(after, layout), { level: after.contractLevel ?? 0 });
+    n++;
+    for (const [k, v] of scores) if (v >= 0) makes.set(k, (makes.get(k) || 0) + 1);
+  }
+  return n ? Math.max(0, ...makes.values()) / n : 1;
 }
 
 // The highest card of `suit` this defender can't see (not in his hand or

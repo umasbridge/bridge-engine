@@ -204,7 +204,7 @@
   "level": 3,
   "start": "W CK, N C6, E C5, S C2, W CQ, N C7, E C4, S C8, W CJ, N CT, E C3, S C9, W H2",
   "type": "guaranteed",
-  "line": "N HJ, S H3, N D2, S DK, S ST, N SA, N SQ, S S6, N SJ, S S7, N DA, S D4, N D3, S S8, S H4, N S2, N DJ, S S9",
+  "line": "N HJ, S H3, N D2, S DK, S ST, N S2, S S9, N SJ, N SA",
   "constraints": {
    "W": {
     "has": [
@@ -582,7 +582,7 @@
   "level": 7,
   "start": "W H4",
   "type": "percentage",
-  "line": "N H3, S HA, S D2, N DA, N DQ, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
+  "line": "N H3, S HA, S D2, N DQ, N DA, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
   "constraints": {},
   "testLayouts": [],
   "note": "Take the diamond finesse, then ruff a diamond and two spades in hand so the fifth spade is set up even when spades are 4-2."
@@ -1933,7 +1933,7 @@
   "level": 4,
   "start": "W D5, N D3, E DA, S D8, E D2, S DJ, W DK, N DQ, W C5",
   "type": "percentage",
-  "line": "N C2, S CA, S S4, N SA, N SQ, S S5, N S3, S H3, S HA, N H5, S H4, N HK, N S2",
+  "line": "N C2, S CA, S S4, N SQ, N SA, S S5, N S3, S H3, S HA, N H5, S H4, N HK, N S2",
   "constraints": {
    "E": {
     "C": [
