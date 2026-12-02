@@ -888,7 +888,7 @@
   "level": 6,
   "start": "W CJ, N C4, E C2, S CA, S HA, W D2",
   "type": "percentage",
-  "line": "N H2, S C3, N CK, N CQ, S H5, S SQ, N SA, N S4, S SJ, S D3, N DQ, N D4, S DA, S DK, N S3, S S5, N S7",
+  "line": "N H2, S C3, N CK, N CQ, S H5, S SQ, N S3, S S5, N SA, N DQ, S D3, N D4, S DA, S DK, N S7, S SJ, N S6",
   "constraints": {},
   "testLayouts": [],
   "note": "Strip East of his side cards and throw West in with a spade so East must ruff and lead away from the HQ."
@@ -1026,7 +1026,7 @@
   "level": 6,
   "start": "W D3",
   "type": "percentage",
-  "line": "N DA, N C3, S CQ, S SJ, N SA",
+  "line": "N DA, S D7, N C3, S CQ, N C6, S CA, S SJ, N S2, S S4, N SA",
   "constraints": {},
   "testLayouts": [],
   "note": "Club finesse first; once it loses, five spade tricks are needed, so run the jack and finesse the nine against QTx with West."
@@ -1423,7 +1423,7 @@
   "level": 6,
   "start": "W D7, N D4, E D9, S DA, S H6, W H2, N HQ, E H8",
   "type": "percentage",
-  "line": "N D8, S HT, S HK, N H5, S H7, N HA, N H9, S S2, N C3, S C4",
+  "line": "N D8, S HT, S HK, N H5, S H7, N H9, N HA, S S2, N C3, S C4",
   "constraints": {},
   "testLayouts": [],
   "note": "Ruff a diamond high and lead the HK to see the trump break; finesse the nine if East shows out."
