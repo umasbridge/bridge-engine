@@ -204,7 +204,7 @@
   "level": 3,
   "start": "W CK, N C6, E C5, S C2, W CQ, N C7, E C4, S C8, W CJ, N CT, E C3, S C9, W H2",
   "type": "guaranteed",
-  "line": "N HJ, S H3, N D2, S DK, S ST, N S2, S S9, N SJ, N SA",
+  "line": "N HJ, S H3, N D2, S DK, S ST, N SA, N SQ, S S6, N SJ, S S7, N DA, S D4, N D3, S S8, S H4, N S2, N DJ, S S9",
   "constraints": {
    "W": {
     "has": [
@@ -582,7 +582,7 @@
   "level": 7,
   "start": "W H4",
   "type": "percentage",
-  "line": "N H3, S HA, S D2, N DQ, N DA, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
+  "line": "N H3, S HA, S D2, N DA, N DQ, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
   "constraints": {},
   "testLayouts": [],
   "note": "Take the diamond finesse, then ruff a diamond and two spades in hand so the fifth spade is set up even when spades are 4-2."
@@ -858,7 +858,7 @@
   "level": 4,
   "start": "W H2, N H4, E HK, S H8, E HA, S HT, W H3, N H7, E H5",
   "type": "percentage",
-  "line": "S S3, N C7, S D6, N D9, N ST, S SK",
+  "line": "S S3, N C7, S D6, N D9, N ST, S S4",
   "constraints": {
    "W": {
     "has": [
@@ -1467,7 +1467,7 @@
   "level": 4,
   "start": "W D3, N D5, E DT, S D4, E DA",
   "type": "guaranteed",
-  "line": "S S4, N D6, S S8, N S2, N S7, S SK, N CK, S C3, N H4, S HK, S HQ, N H3, S CA, N C8, S SQ, N H8, S ST, N C7, S HJ, N HA, N C5, S C2, N H7, S S9",
+  "line": "S S4, N D6, S S8, N S2, N C5, S CA, S SK, N S7, S SQ, N H3, S HK, N H4, S HQ, N H7, S HJ, N HA",
   "constraints": {
    "W": {
     "S": [
@@ -1513,7 +1513,7 @@
   "level": 7,
   "start": "W DQ",
   "type": "guaranteed",
-  "line": "N D3, S DA, S C2, N CJ, N H2, S HA, S H5, N HK, N SQ, S SA, S S4, N C7, N C5, S CQ, S S8, N C4, N CK, S C8, N HT, S CA, S ST, N H9, S D7, N C9, N H7, S D6",
+  "line": "N D3, S DA, S C2, N CJ, N H2, S HA, S H5, N HK, N SQ, S SA, S S4, N C4, N H7, S CQ, S C8, N C9, N H9, S CA, S S8, N C5, N CK, S ST, N HT, S D7, N C7, S D6",
   "constraints": {},
   "testLayouts": [],
   "note": "Hearts must be ruffed good in hand, so keep the CA and CQ as ruffers and draw trumps through dummy first."
@@ -1606,7 +1606,7 @@
   "level": 4,
   "start": "W DK, N D3, E D8",
   "type": "percentage",
-  "line": "S D4, N D5, S DA, S HA, N H3, S HK, N H4, S S6, N S2",
+  "line": "S D4, N D5, S DA, S HA, N H3, S HK, N H4, S S6, N SQ, N S2, S SA, S S7, N S3",
   "constraints": {
    "W": {
     "D": [
@@ -1933,7 +1933,7 @@
   "level": 4,
   "start": "W D5, N D3, E DA, S D8, E D2, S DJ, W DK, N DQ, W C5",
   "type": "percentage",
-  "line": "N C2, S CA, S S4, N SQ, N SA, S S5, N S3, S H3, S HA, N H5, S H4, N HK, N S2",
+  "line": "N C2, S CA, S S4, N SA, N SQ, S S5, N S3, S H3, S HA, N H5, S H4, N HK, N S2",
   "constraints": {
    "E": {
     "C": [

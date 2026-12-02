@@ -1,5 +1,5 @@
 // Bridge Master specs: checks each problem's adaptive-deal spec.
-//   1. The book line, played against double-dummy defence with the adaptive
+//   1. The book line, played against the book's defence (bridgeMasterDefend) with the adaptive
 //      deal on, makes and never moves the cards.
 //   2. Each alternative to a book card (at the book's decisions) is reported as
 //      punished (the deal turns against it) or not. Declarer then plays double
@@ -10,7 +10,7 @@
 
 import { readFileSync } from 'node:fs';
 import { parseDeal, initPlay, applyCard, loadSolver, legalMoves, isComplete, sideOf, ddSuggest, ddCardScores } from '../index.js';
-import { createBridgeMaster, bridgeMasterStep, parseLine, fittingLayouts } from '../src/adaptive.js';
+import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath } from '../src/adaptive.js';
 
 const dds = await loadSolver();
 const file = process.env.BM_FILE || new URL('../data/bridge-master/kantar-tybp.json', import.meta.url);
@@ -41,19 +41,31 @@ function playOut(spec, state, ctx, choose) {
       card = choose(state);
       const r = bridgeMasterStep(dds, ctx, state, card);
       if (r.swapped && swapAt === null) swapAt = state.tricks.length + 1;
-    } else card = ddSuggest(dds, state);
+    } else card = bridgeMasterDefend(dds, ctx, state);
     applyCard(state, card);
   }
   return { made: declTricks(state) >= spec.level + 6, swapAt, tricks: declTricks(state) };
 }
 
+// Declarer: the book's card while on the book's path; after it, like a
+// careful player, the double-dummy best card that fails in the fewest fitting
+// layouts (where some card still makes).
 function bookChooser(ctx) {
   return state => {
-    const played = new Set(state.playHistory.map(p => p.seat + p.suit + p.rank));
-    const next = ctx.line.find(c => !played.has(c.seat + c.suit + c.rank));
-    if (next && next.seat === state.turn
-        && legalMoves(state, state.turn).some(c => c.suit === next.suit && c.rank === next.rank)) return next;
-    return ddSuggest(dds, state);
+    const book = bookCard(dds, ctx, state);
+    if (book) return book;
+    const scores = ddCardScores(dds, state, { level: state.contractLevel });
+    const top = Math.max(...scores.values());
+    const cands = [...scores.keys()].filter(k => scores.get(k) === top);
+    if (cands.length === 1 || ctx.spec.type !== 'guaranteed') return ddSuggest(dds, state);
+    const fails = new Map(cands.map(k => [k, 0]));
+    for (const layout of fittingLayouts(ctx, state, { count: 30 })) {
+      const sc = ddCardScores(dds, { ...state, remaining: { ...state.remaining, ...layout } }, { level: state.contractLevel });
+      if (![...sc.values()].some(v => v >= 0)) continue;
+      for (const k of cands) if ((sc.get(k) ?? 0) < 0) fails.set(k, fails.get(k) + 1);
+    }
+    const k = cands.sort((x, y) => fails.get(x) - fails.get(y))[0];
+    return { suit: k[0], rank: k[1] };
   };
 }
 
@@ -71,21 +83,22 @@ for (const spec of specs) {
   let state = setup(spec), ctx = createBridgeMaster(spec, state);
   const book = playOut(spec, state, ctx, bookChooser(ctx));
   const bookOk = book.made && book.swapAt === null;
+  const onPath = new Set(bookPath(dds, ctx).map(c => c.seat + c.suit + c.rank));
+  const missing = parseLine(spec.line).filter(c => !onPath.has(c.seat + c.suit + c.rank));
+  if (missing.length) console.log(`SHORT ${spec.num} line cards never played on the book path: ${missing.map(c => c.seat + c.suit + c.rank).join(" ")}`);
   if (!bookOk) bad++;
   console.log(`${bookOk ? 'ok  ' : 'BAD '} ${spec.num} [${spec.type}] book line ${book.made ? 'makes' : 'FAILS'} (${book.tricks})`
     + (book.swapAt ? `, deal moved at trick ${book.swapAt}` : ''));
   // Guaranteed: each book card must make in every fitting layout where some
   // card makes (else the line isn't sure, or a constraint is missing).
   if (spec.type === 'guaranteed') {
-    const st = setup(spec), cx = createBridgeMaster(spec, st), choose = bookChooser(cx);
+    const st = setup(spec), cx = createBridgeMaster(spec, st);
     const gaps = [];
     while (!isComplete(st)) {
       let card;
       if (sideOf(st.turn) === sideOf(st.declarer)) {
-        const played = new Set(st.playHistory.map(p => p.seat + p.suit + p.rank));
-        const next = cx.line.find(c => !played.has(c.seat + c.suit + c.rank));
-        card = choose(st);
-        if (!next || next.seat + next.suit + next.rank !== st.turn + card.suit + card.rank) break; // line exhausted
+        card = bookCard(dds, cx, st);
+        if (!card) break; // the book's path ends
         let n = 0;
         for (const layout of fittingLayouts(cx, st)) {
           const w = { ...st, remaining: { ...st.remaining, ...layout } };
@@ -93,45 +106,34 @@ for (const spec of specs) {
           if ((sc.get(card.suit + card.rank) ?? 0) < 0 && [...sc.values()].some(v => v >= 0)) n++;
         }
         if (n) gaps.push(`${st.turn}${card.suit}${card.rank}@${st.tricks.length + 1}:${n}`);
-      } else card = ddSuggest(dds, st);
+      } else card = bridgeMasterDefend(dds, cx, st);
       applyCard(st, card);
     }
     if (gaps.length) console.log(`GAP  ${spec.num} book card fails in fitting layouts where another card makes: ${gaps.join(' ')}`);
   }
   if (process.env.BM_DEVIATIONS === '0') continue;
 
-  // 2. Alternatives at each book decision.
+  // 2. Alternatives at each book decision (the declarer-side cards on the book's path).
   const out = [];
-  const line = parseLine(spec.line);
-  for (let i = 0; i < line.length; i++) {
-    state = setup(spec); ctx = createBridgeMaster(spec, state);
-    const choose = bookChooser(ctx);
-    // Replay the book line up to decision i (defenders double dummy).
-    let ok = true;
-    while (!isComplete(state)) {
-      const played = new Set(state.playHistory.map(p => p.seat + p.suit + p.rank));
-      const next = ctx.line.find(c => !played.has(c.seat + c.suit + c.rank));
-      if (next === ctx.line[i] && state.turn === next.seat) break;
-      const card = sideOf(state.turn) === sideOf(state.declarer) ? choose(state) : ddSuggest(dds, state);
-      applyCard(state, card);
-    }
-    if (isComplete(state) || state.turn !== line[i].seat) { ok = false; }
-    if (!ok) continue;
-    // Alternatives: one card per DD-equivalent group on the actual deal.
+  const path = bookPath(dds, createBridgeMaster(spec, setup(spec)));
+  for (let j = 0; j < path.length; j++) {
+    if (sideOf(path[j].seat) !== sideOf(spec.declarer)) continue;
+    state = setup(spec);
+    for (const c of path.slice(0, j)) applyCard(state, c);
     const scores = ddCardScores(dds, state, { level: spec.level });
-    const bookKey = line[i].suit + line[i].rank;
+    const book = path[j], bookKey = book.suit + book.rank;
     const seen = new Set();
     for (const alt of legalMoves(state, state.turn)) {
       const key = alt.suit + alt.rank;
       if (key === bookKey) continue;
-      const group = alt.suit + ':' + scores.get(key);
       // Skip cards touching the book card (same suit, no gap in the remaining cards).
-      if (alt.suit === line[i].suit && equalCards(state, alt, line[i])) continue;
+      if (alt.suit === book.suit && equalCards(state, alt, book)) continue;
+      const group = alt.suit + ':' + scores.get(key);
       if (seen.has(group)) continue;
       seen.add(group);
-      const s2 = structuredClone(state), c2 = createBridgeMaster(spec, s2);
+      const s2 = structuredClone(state), c2 = createBridgeMaster(spec, setup(spec));
       const r = playOut(spec, s2, c2, st => st.playHistory.length === state.playHistory.length ? alt : ddSuggest(dds, st));
-      out.push(`${line[i].seat}${key}${r.made ? '+' : '-'}`);
+      out.push(`${book.seat}${key}${r.made ? '+' : '-'}`);
     }
   }
   console.log(`      deviations (- punished, + survives): ${out.join(' ')}  [${((Date.now() - t0) / 1000).toFixed(1)}s]`);

@@ -23,7 +23,7 @@
 // the defenders' unplayed cards to the fitting layout nearest the current one
 // in which the card fails double dummy; the defenders then play double dummy.
 
-import { SUITS, RANK_VAL, sideOf, partnerOf, legalMoves, cardsInHand } from './game.js';
+import { SUITS, RANK_VAL, sideOf, partnerOf, legalMoves, cardsInHand, cloneState, applyCard, isComplete } from './game.js';
 import { ddCardScores, ddSuggest } from './dd.js';
 
 const HCP = { A: 4, K: 3, Q: 2, J: 1 };
@@ -52,10 +52,16 @@ function defendersOf(declarer) {
 }
 
 function createBridgeMaster(spec, state) {
+  // The user takes over after spec.start (the app may create this before the
+  // recorded plays are replayed).
+  const start = cloneState(state);
+  for (const c of parseLine(spec.start).slice(start.playHistory.length)) applyCard(start, c);
   return {
     spec,
     defenders: defendersOf(state.declarer),
     line: parseLine(spec.line),
+    start,                             // the position the user takes over
+    path: null,                        // the book's play from there (bookPath)
     swapped: false,
     log: [],
   };
@@ -189,13 +195,47 @@ function distance(state, layout, seat) {
   return d;
 }
 
-// The book's card for this decision: the first line card not yet played, when
-// it belongs to the seat to play and is legal.
-function bookCard(ctx, state) {
-  const played = new Set((state.playHistory || []).map(p => p.seat + p.suit + p.rank));
-  const next = ctx.line.find(c => !played.has(c.seat + c.suit + c.rank));
-  if (!next || next.seat !== state.turn) return null;
-  return legalMoves(state, state.turn).some(c => c.suit === next.suit && c.rank === next.rank) ? next : null;
+// The book's play on the book deal: the line's cards for declarer's side (the
+// solver fills cards the line leaves out, e.g. dummy's follows) and the
+// defence the line was written and checked against (the solver's first best
+// card, ddSuggest). It ends when every line card has been played. On this
+// path the defenders play its cards (bridgeMasterDefend), and a declarer-side
+// card on it is the book's card (bookCard).
+function bookPath(dds, ctx) {
+  if (ctx.path) return ctx.path;
+  const st = cloneState(ctx.start), path = [];
+  const played = new Set();
+  while (!isComplete(st) && ctx.line.some(c => !played.has(c.seat + c.suit + c.rank))) {
+    let card;
+    if (sideOf(st.turn) === sideOf(st.declarer)) {
+      // The next line card when it is this seat's turn and legal; cards the
+      // line leaves out (dummy's follows) are the solver's.
+      const next = ctx.line.find(c => !played.has(c.seat + c.suit + c.rank));
+      card = next.seat === st.turn && legalMoves(st, st.turn).some(c => c.suit === next.suit && c.rank === next.rank)
+        ? next : ddSuggest(dds, st);
+    } else card = ddDefenderCard(dds, st);
+    played.add(st.turn + card.suit + card.rank);
+    path.push({ seat: st.turn, suit: card.suit, rank: card.rank });
+    applyCard(st, card);
+  }
+  return (ctx.path = path);
+}
+
+// The book's card for this decision: while the play so far is still on the
+// book's path, its next card when that is declarer's side's to play.
+function nextOnPath(dds, ctx, state) {
+  const path = bookPath(dds, ctx);
+  const played = (state.playHistory || []).slice(ctx.start.playHistory.length);
+  for (let i = 0; i < played.length; i++) {
+    const p = path[i];
+    if (!p || p.seat !== played[i].seat || p.suit !== played[i].suit || p.rank !== played[i].rank) return null;
+  }
+  const next = path[played.length];
+  return next && next.seat === state.turn ? next : null;
+}
+
+function bookCard(dds, ctx, state) {
+  return sideOf(state.turn) === sideOf(state.declarer) ? nextOnPath(dds, ctx, state) : null;
 }
 
 // Call before applying a declarer-side card. When the card is wrong, moves the
@@ -206,7 +246,7 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   const layouts = fittingLayouts(ctx, state, opts);
   const key = card.suit + card.rank;
   const contract = { level: state.contractLevel };
-  const book = bookCard(ctx, state);
+  const book = bookCard(dds, ctx, state);
   const bookKey = book && book.suit + book.rank;
   if (bookKey === key) return { swapped: false, layouts: layouts.length };
   if (ctx.spec.type === 'percentage' && !book) return { swapped: false, layouts: layouts.length };
@@ -245,11 +285,101 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
 }
 
-// The defender's card in Bridge Master mode: double dummy once the deal has
-// been turned against declarer, otherwise the given fallback (the engine).
-function bridgeMasterDefend(dds, ctx, state, fallback) {
-  if (ctx.swapped) return ddSuggest(dds, state);
-  return fallback(state);
+// A defender's card for book declarer-play problems: the double-dummy best,
+// and among equally good cards the natural one (no card-selection engine):
+//   lead          top of a sequence (the solver lists a group by its top card)
+//   second hand   the cheapest card that beats every card this defender can't
+//                 see, else low
+//   third hand    high against a hidden fourth hand (lowest of touching cards),
+//                 unless partner's card is a sure winner; against dummy fourth,
+//                 the cheapest card that beats the trick and dummy's cards
+//   fourth hand   the cheapest card that wins
+//   otherwise     low; a discard is the lowest non-honour
+function ddDefenderCard(dds, state) {
+  const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
+  if (!scores.size) return ddSuggest(dds, state);
+  if (sideOf(state.turn) === sideOf(state.declarer) || !state.trick.length) return ddSuggest(dds, state);
+  // ddCardScores is declarer's result: the defenders want it lowest.
+  const best = Math.min(...scores.values());
+  const cards = [...scores.keys()].filter(k => scores.get(k) === best).map(k => ({ suit: k[0], rank: k[1] }));
+  const rv = c => RANK_VAL[c.rank];
+  const low = list => list.slice().sort((x, y) => rv(x) - rv(y))[0];
+  const led = state.trick[0].suit, pos = state.trick.length;
+  const follow = cards.filter(c => c.suit === led);
+  if (!follow.length) {
+    // Void: ruff with the cheapest winning trump if that is best, else discard.
+    const ruffs = cards.filter(c => c.suit === state.trump && beatsTrick(state, c));
+    if (ruffs.length && currentWinnerSeat(state) !== partnerOf(state.turn)) return low(ruffs);
+    const spots = cards.filter(c => rv(c) < 10 && c.suit !== state.trump);
+    return low(spots.length ? spots : cards);
+  }
+  const unseenTop = topUnseen(state, led);
+  const beat = follow.filter(c => beatsTrick(state, c));
+  if (pos === 1) {
+    const sure = beat.filter(c => rv(c) > unseenTop);
+    return sure.length ? low(sure) : low(follow);
+  }
+  if (pos === 2) {
+    const partnerWinning = currentWinnerSeat(state) === partnerOf(state.turn);
+    const fourth = { N: 'E', E: 'S', S: 'W', W: 'N' }[state.turn];
+    const dummy = partnerOf(state.declarer);
+    if (partnerWinning && RANK_VAL[state.trick[0].rank] > unseenTop) return low(follow);
+    if (fourth === dummy) {
+      const dummyTop = Math.max(0, ...state.remaining[dummy][led].map(r => RANK_VAL[r]));
+      const enough = beat.filter(c => rv(c) > dummyTop);
+      if (enough.length) return low(enough);
+      return partnerWinning || !beat.length ? low(follow) : low(beat);
+    }
+    if (!beat.length && partnerWinning) return low(follow);
+    if (!beat.length) return low(follow);
+    // High: the top card, stepping down through touching cards of this hand.
+    const mine = state.remaining[state.turn][led].map(r => RANK_VAL[r]);
+    const gone = new Set((state.playHistory || []).filter(p => p.suit === led).map(p => RANK_VAL[p.rank]));
+    let pick = beat.slice().sort((x, y) => rv(y) - rv(x))[0];
+    for (let v = rv(pick) - 1; v >= 2; v--) {
+      if (gone.has(v)) continue;
+      const c = follow.find(x => rv(x) === v);
+      if (!mine.includes(v) || !c || !beatsTrick(state, c)) break;
+      pick = c;
+    }
+    return pick;
+  }
+  return beat.length ? low(beat) : low(follow);
+}
+
+// The highest card of `suit` this defender can't see (not in his hand or
+// dummy's, not played), 0 if none.
+function topUnseen(state, suit) {
+  const dummy = partnerOf(state.declarer);
+  const seen = new Set([...state.remaining[state.turn][suit], ...state.remaining[dummy][suit],
+    ...(state.playHistory || []).filter(p => p.suit === suit).map(p => p.rank)]);
+  return Math.max(0, ...RANKS.split('').filter(r => !seen.has(r)).map(r => RANK_VAL[r]));
+}
+
+function currentWinnerSeat(state) {
+  let best = state.trick[0];
+  for (const c of state.trick.slice(1)) if (beats(c, best, state.trick[0].suit, state.trump)) best = c;
+  return best.seat;
+}
+function beats(c, best, led, trump) {
+  if (c.suit === best.suit) return RANK_VAL[c.rank] > RANK_VAL[best.rank];
+  return !!trump && c.suit === trump;
+}
+function beatsTrick(state, card) {
+  let best = state.trick[0];
+  for (const c of state.trick.slice(1)) if (beats(c, best, state.trick[0].suit, state.trump)) best = c;
+  return beats(card, best, state.trick[0].suit, state.trump);
+}
+
+// The defender's card in Bridge Master mode: the book's defence while the play
+// is on the book's path, else double dummy with natural choices (the deal
+// itself does the adjusting).
+function bridgeMasterDefend(dds, ctx, state) {
+  if (!ctx.swapped) {
+    const next = nextOnPath(dds, ctx, state);
+    if (next) return next;
+  }
+  return ddDefenderCard(dds, state);
 }
 
 // The Bridge Master specs, keyed by problem id (bp_problems.id). Each book's
@@ -273,4 +403,4 @@ async function findBridgeMasterSpec(problemId) {
   return (await loadBridgeMasterSpecs()).get(problemId) || null;
 }
 
-export { loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };
+export { bookCard, bookPath, ddDefenderCard, loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };
