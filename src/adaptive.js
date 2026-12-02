@@ -198,7 +198,8 @@ function distance(state, layout, seat) {
 // The book's play on the book deal: the line's cards for declarer's side (the
 // solver fills cards the line leaves out, e.g. dummy's follows) and the
 // defence the line was written and checked against (the solver's first best
-// card, ddSuggest). It ends when every line card has been played. On this
+// card, ddSuggest). It ends when every line card has been played, or at a
+// line card that would lose the contract (out of step with the defence). On this
 // path the defenders play its cards (bridgeMasterDefend), and a declarer-side
 // card on it is the book's card (bookCard).
 function bookPath(dds, ctx) {
@@ -213,6 +214,9 @@ function bookPath(dds, ctx) {
       const next = ctx.line.find(c => !played.has(c.seat + c.suit + c.rank));
       card = next.seat === st.turn && legalMoves(st, st.turn).some(c => c.suit === next.suit && c.rank === next.rank)
         ? next : ddSuggest(dds, st);
+      // A line card that would lose the contract here, on the book deal it
+      // was written for, is out of step with this defence: the path ends.
+      if (card === next && (ddCardScores(dds, st, { level: st.contractLevel }).get(next.suit + next.rank) ?? 0) < 0) break;
     } else card = ddDefenderCard(dds, st);
     played.add(st.turn + card.suit + card.rank);
     path.push({ seat: st.turn, suit: card.suit, rank: card.rank });
@@ -285,17 +289,62 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
 }
 
-// A defender's card for book declarer-play problems: the double-dummy best,
-// and among equally good cards the natural one (no card-selection engine):
+// The natural card among the double-dummy best (ddDefenderCard's fallback):
 //   lead          top of a sequence (the solver lists a group by its top card)
-//   second hand   low; a sure winner (beats every card this defender can't
-//                 see) is taken unless ducking leaves declarer a harder guess
+//   second hand   a sure winner (beats every card this defender can't see),
+//                 else low
 //   third hand    high against a hidden fourth hand (lowest of touching cards),
 //                 unless partner's card is a sure winner; against dummy fourth,
 //                 the cheapest card that beats the trick and dummy's cards
 //   fourth hand   the cheapest card that wins
 //   otherwise     low; a discard is the lowest non-honour
+// Among the double-dummy best cards, the one that leaves declarer's best next
+// card making in clearly fewer of the layouts he can't tell apart ("does it
+// make declarer's life harder"); else the natural card. One card is tried per
+// group of equal cards; the margin keeps sampling noise from deciding.
+const HARDER_MARGIN = 0.1;
 function ddDefenderCard(dds, state) {
+  const natural = naturalDefenderCard(dds, state);
+  if (sideOf(state.turn) === sideOf(state.declarer)) return natural;
+  const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
+  if (scores.size < 2) return natural;
+  const best = Math.min(...scores.values());
+  const cards = [...scores.keys()].filter(k => scores.get(k) === best).map(k => ({ suit: k[0], rank: k[1] }));
+  const groups = equalGroups(state, cards);
+  if (groups.length < 2) return natural;
+  const key = c => c.suit + c.rank;
+  const naturalGroup = groups.find(g => g.some(c => key(c) === key(natural)));
+  let pick = natural, pickRate = declarerNextRate(dds, state, natural);
+  const lead = !state.trick.length;
+  for (const g of groups) {
+    if (g === naturalGroup) continue;
+    const c = lead ? g[0] : g[g.length - 1];          // top of a sequence to lead, else lowest
+    const r = declarerNextRate(dds, state, c);
+    if (r < pickRate - HARDER_MARGIN) { pick = c; pickRate = r; }
+  }
+  return pick;
+}
+
+// Cards of one suit with no outstanding card between them (in this hand's
+// view: not held, not played) are one group, highest first.
+function equalGroups(state, cards) {
+  const groups = [];
+  for (const suit of SUITS) {
+    const list = cards.filter(c => c.suit === suit).sort((x, y) => RANK_VAL[y.rank] - RANK_VAL[x.rank]);
+    const held = new Set(state.remaining[state.turn][suit]);
+    const gone = new Set((state.playHistory || []).filter(p => p.suit === suit).map(p => p.rank));
+    let g = null;
+    for (const c of list) {
+      const prev = g && g[g.length - 1];
+      const between = prev && RANKS.split('').filter(r => RANK_VAL[r] < RANK_VAL[prev.rank] && RANK_VAL[r] > RANK_VAL[c.rank]);
+      if (prev && between.every(r => held.has(r) || gone.has(r))) g.push(c);
+      else groups.push(g = [c]);
+    }
+  }
+  return groups;
+}
+
+function naturalDefenderCard(dds, state) {
   const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
   if (!scores.size) return ddSuggest(dds, state);
   if (sideOf(state.turn) === sideOf(state.declarer) || !state.trick.length) return ddSuggest(dds, state);
@@ -316,14 +365,11 @@ function ddDefenderCard(dds, state) {
   const unseenTop = topUnseen(state, led);
   const beat = follow.filter(c => beatsTrick(state, c));
   if (pos === 1) {
-    // A sure winner is taken unless ducking makes declarer's next play harder
-    // (a guess) than winning does (1.29: West's DK over dummy's D2 would spare
+    // A sure winner is taken; ddDefenderCard ducks instead when that makes
+    // declarer's next play harder (1.29: West's DK over dummy's D2 would spare
     // declarer the diamond finesse).
     const sure = beat.filter(c => rv(c) > unseenTop);
-    if (!sure.length) return low(follow);
-    const take = low(sure), duck = low(follow);
-    if (duck === take || rv(duck) > unseenTop) return take;
-    return declarerNextRate(dds, state, duck) < declarerNextRate(dds, state, take) ? duck : take;
+    return sure.length ? low(sure) : low(follow);
   }
   if (pos === 2) {
     const partnerWinning = currentWinnerSeat(state) === partnerOf(state.turn);
