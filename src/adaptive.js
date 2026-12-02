@@ -228,15 +228,20 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   failing.sort((x, y) => distance(state, x, a) - distance(state, y, a));
   const chosen = failing[0];
   const current = ddCardScores(dds, state, contract).get(key) ?? 0;
-  if (current < 0) { ctx.swapped = true; return { ...result, reason: 'fails on the deal as it stands' }; }
+  if (current < 0) {
+    ctx.swapped = true;
+    ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey, moved: false });
+    return { ...result, reason: 'fails on the deal as it stands' };
+  }
   for (const seat of ctx.defenders) {
     const played = defenderHistory(state, seat).played;
+    for (const s of SUITS) chosen[seat][s].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
     state.remaining[seat] = chosen[seat];
     state.originalRemaining[seat] = {};
-    for (const s of SUITS) state.originalRemaining[seat][s] = [...played[s], ...chosen[seat][s]];
+    for (const s of SUITS) state.originalRemaining[seat][s] = [...played[s], ...chosen[seat][s]].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
   }
   ctx.swapped = true;
-  ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey });
+  ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey, moved: true });
   return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
 }
 
