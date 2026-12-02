@@ -10,7 +10,10 @@
 //                'percentage'  the book line is the best-odds line: if it fails
 //                              on the book deal, so be it; a declarer card that
 //                              differs from the book's card is wrong when some
-//                              fitting layout beats it but not the book's card.
+//                              fitting layout beats it but not the book's card;
+//                              after leaving the book's line, a card is wrong when
+//                              a fitting layout beats it where the book's line,
+//                              played from the point the user left it, makes.
 //   line         the book's declarer-side cards in order: 'S D5, N DA, S H2, …'
 //   constraints  what the auction, lead and solution show about the defenders'
 //                original hands: { W: { hcp: [min, max], S: [min, max], …,
@@ -230,10 +233,7 @@ function bookPath(dds, ctx) {
 function nextOnPath(dds, ctx, state) {
   const path = bookPath(dds, ctx);
   const played = (state.playHistory || []).slice(ctx.start.playHistory.length);
-  for (let i = 0; i < played.length; i++) {
-    const p = path[i];
-    if (!p || p.seat !== played[i].seat || p.suit !== played[i].suit || p.rank !== played[i].rank) return null;
-  }
+  if (firstOffPath(ctx, path, played) < played.length) return null;
   const next = path[played.length];
   return next && next.seat === state.turn ? next : null;
 }
@@ -253,28 +253,37 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   const book = bookCard(dds, ctx, state);
   const bookKey = book && book.suit + book.rank;
   if (bookKey === key) return { swapped: false, layouts: layouts.length };
-  if (ctx.spec.type === 'percentage' && !book) return { swapped: false, layouts: layouts.length };
+  // Percentage problems off the book's path: judged against the book's line
+  // from the point where the user left it (deviation, bookLineMakes).
+  const dev = ctx.spec.type === 'percentage' && !book ? deviation(dds, ctx, state) : null;
+  if (ctx.spec.type === 'percentage' && !book && !dev) return { swapped: false, layouts: layouts.length };
 
-  // A layout counts against the card only when the right play still makes
-  // there: the book's card, or (off the book line, guaranteed problems) some
-  // card. Layouts where every line fails (a 5-0 trump break the book ignores)
-  // prove nothing.
-  const failing = [];
+  // The nearest layout (fewest cards moved; the current deal first) where the
+  // card fails and the right play still makes: the book's card; off the book's
+  // path, the book's line from where the user left it (percentage, at most 12
+  // tried: each is a play-out) or some card (guaranteed). Layouts where every
+  // line fails (a 5-0 trump break the book ignores) prove nothing.
+  const [a] = ctx.defenders;
+  layouts.sort((x, y) => distance(state, x, a) - distance(state, y, a));
+  let chosen = null, failing = 0, tries = 0;
   for (const layout of layouts) {
     const scores = ddCardScores(dds, withLayout(state, layout), contract);
     if (!((scores.get(key) ?? 0) < 0)) continue;
-    if (bookKey ? !((scores.get(bookKey) ?? -1) >= 0) : ![...scores.values()].some(v => v >= 0)) continue;
-    failing.push(layout);
+    if (dev) {
+      if (tries++ >= 12) break;
+      if (!bookLineMakes(dds, ctx, dev, state, layout)) continue;
+    } else if (bookKey ? !((scores.get(bookKey) ?? -1) >= 0) : ![...scores.values()].some(v => v >= 0)) continue;
+    failing++;
+    chosen = layout;
+    break;
   }
-  const result = { swapped: false, layouts: layouts.length, failing: failing.length };
-  if (!failing.length) return result;
-  const [a] = ctx.defenders;
-  failing.sort((x, y) => distance(state, x, a) - distance(state, y, a));
-  const chosen = failing[0];
+  const result = { swapped: false, layouts: layouts.length, failing };
+  if (!chosen) return result;
   const current = ddCardScores(dds, state, contract).get(key) ?? 0;
   if (current < 0) {
     ctx.swapped = true;
-    ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey, moved: false });
+    ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey ?? dev?.bookKey, moved: false,
+      ...(dev ? { bookTrick: dev.at.tricks.length } : {}) });
     return { ...result, reason: 'fails on the deal as it stands' };
   }
   for (const seat of ctx.defenders) {
@@ -285,8 +294,85 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
     for (const s of SUITS) state.originalRemaining[seat][s] = [...played[s], ...chosen[seat][s]].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
   }
   ctx.swapped = true;
-  ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey, moved: true });
+  ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey ?? dev?.bookKey, moved: true,
+    ...(dev ? { bookTrick: dev.at.tricks.length } : {}) });
   return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
+}
+
+// Where the play left the book's path: the position before the first
+// declarer-side card that differs from the path's, and the path's card there.
+// Null while on the path, when the path had already ended, or once the user
+// has played every line card.
+function deviation(dds, ctx, state) {
+  // Once every line card has been played the book says no more (as on the path).
+  const seen = new Set((state.playHistory || []).map(p => p.seat + p.suit + p.rank));
+  if (ctx.line.every(c => seen.has(c.seat + c.suit + c.rank))) return null;
+  const path = bookPath(dds, ctx);
+  const played = (state.playHistory || []).slice(ctx.start.playHistory.length);
+  const i = firstOffPath(ctx, path, played);
+  if (i >= played.length) return null;
+  const p = path[i];
+  if (!p || sideOf(p.seat) !== sideOf(state.declarer) || p.seat !== played[i].seat) return null;
+  const at = cloneState(ctx.start);
+  for (const c of played.slice(0, i)) applyCard(at, c);
+  return { at, index: i, bookKey: p.suit + p.rank };
+}
+
+// The index of the first played card (from the start) that leaves the book's
+// path, played.length if none. A card equal to the path's (same hand and suit,
+// every card between them in that hand or already played: the S9 for the S6
+// with the S8 and S7 in hand) stays on it.
+function firstOffPath(ctx, path, played) {
+  const st = cloneState(ctx.start);
+  for (let i = 0; i < played.length; i++) {
+    const p = path[i], c = played[i];
+    if (!p) return i;
+    if (!(p.seat === c.seat && p.suit === c.suit && (p.rank === c.rank || equalInHand(st, c.seat, c.suit, p.rank, c.rank)))) return i;
+    applyCard(st, { suit: c.suit, rank: c.rank });
+  }
+  return played.length;
+}
+
+function equalInHand(state, seat, suit, r1, r2) {
+  const [lo, hi] = [RANK_VAL[r1], RANK_VAL[r2]].sort((x, y) => x - y);
+  const held = new Set(state.remaining[seat][suit]);
+  if (!held.has(r1) || !held.has(r2)) return false;
+  const gone = new Set((state.playHistory || []).filter(q => q.suit === suit).map(q => q.rank));
+  return RANKS.split('').filter(r => RANK_VAL[r] > lo && RANK_VAL[r] < hi).every(r => held.has(r) || gone.has(r));
+}
+
+// Whether the book's line makes on this layout (the defenders' unplayed cards
+// now), played from the deviation point: the line's unplayed cards when it is
+// their seat's turn and legal, else the solver's card; the defenders double
+// dummy. Where the line ends, the solver decides (one call): the line makes
+// when declarer's best card there still makes. A line card that loses there
+// means the line fails.
+function bookLineMakes(dds, ctx, dev, state, layout) {
+  const st = cloneState(dev.at);
+  const since = (state.playHistory || []).slice(dev.at.playHistory.length);
+  for (const seat of ctx.defenders) {
+    const hand = structuredClone(layout[seat]);
+    for (const p of since) if (p.seat === seat) hand[p.suit].push(p.rank);
+    for (const s of SUITS) hand[s].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
+    st.remaining[seat] = hand;
+  }
+  const contract = { level: st.contractLevel ?? 0 };
+  const done = new Set((st.playHistory || []).map(p => p.seat + p.suit + p.rank));
+  while (!isComplete(st)) {
+    const next = ctx.line.find(c => !done.has(c.seat + c.suit + c.rank));
+    let card;
+    if (sideOf(st.turn) === sideOf(st.declarer)) {
+      if (!next) return Math.max(...ddCardScores(dds, st, contract).values()) >= 0;
+      if (next.seat === st.turn && legalMoves(st, st.turn).some(c => c.suit === next.suit && c.rank === next.rank)) {
+        if ((ddCardScores(dds, st, contract).get(next.suit + next.rank) ?? -1) < 0) return false;
+        card = next;
+      } else card = ddSuggest(dds, st);
+    } else card = ddSuggest(dds, st);
+    done.add(st.turn + card.suit + card.rank);
+    applyCard(st, { suit: card.suit, rank: card.rank });
+  }
+  const tricks = sideOf(st.declarer) === 'NS' ? st.nsTricks : st.ewTricks;
+  return tricks >= (st.contractLevel ?? 0) + 6;
 }
 
 // The natural card among the double-dummy best (ddDefenderCard's fallback):
