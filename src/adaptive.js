@@ -3,17 +3,14 @@
 //
 // A problem spec (from the book's solution) says:
 //   type         'guaranteed'  the book line makes against every layout that
-//                              fits the constraints (where any line can): a
-//                              card that fails in a fitting layout where the
-//                              book's card makes is wrong; off the book line,
-//                              one that fails where some card still makes.
+//                              fits the constraints (where any line can).
 //                'percentage'  the book line is the best-odds line: if it fails
-//                              on the book deal, so be it; a declarer card that
-//                              differs from the book's card is wrong when some
-//                              fitting layout beats it but not the book's card;
-//                              after leaving the book's line, a card is wrong when
-//                              a fitting layout beats it where the book's line,
-//                              played from the point the user left it, makes.
+//                              on the book deal, so be it.
+//                A declarer card that differs from the book's (or, off the book's
+//                line, any card until the line's cards are all played) is wrong
+//                when a fitting layout beats it in which the book's line, played
+//                from where the user left it, makes. Guaranteed problems past the
+//                book's line: a layout where the card fails but some card makes.
 //   line         the book's declarer-side cards in order: 'S D5, N DA, S H2, …'
 //   constraints  what the auction, lead and solution show about the defenders'
 //                original hands: { W: { hcp: [min, max], S: [min, max], …,
@@ -253,16 +250,19 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   const book = bookCard(dds, ctx, state);
   const bookKey = book && book.suit + book.rank;
   if (bookKey === key) return { swapped: false, layouts: layouts.length };
-  // Percentage problems off the book's path: judged against the book's line
-  // from the point where the user left it (deviation, bookLineMakes).
-  const dev = ctx.spec.type === 'percentage' && !book ? deviation(dds, ctx, state) : null;
-  if (ctx.spec.type === 'percentage' && !book && !dev) return { swapped: false, layouts: layouts.length };
+  // The point the book's line is judged from: here while on the book's path;
+  // off it, where the user left it (deviation). Percentage problems with
+  // neither (the path or the line is over) are not judged.
+  const dev = book ? { at: cloneState(state), bookKey } : deviation(dds, ctx, state);
+  if (ctx.spec.type === 'percentage' && !dev) return { swapped: false, layouts: layouts.length };
 
   // The nearest layout (fewest cards moved; the current deal first) where the
-  // card fails and the right play still makes: the book's card; off the book's
-  // path, the book's line from where the user left it (percentage, at most 12
-  // tried: each is a play-out) or some card (guaranteed). Layouts where every
-  // line fails (a 5-0 trump break the book ignores) prove nothing.
+  // card fails double dummy and the book's line, played from that point, still
+  // makes: the wrong line fails, the right one would not have (bookLineMakes;
+  // at most 12 play-outs, after the cheap check that the book's card makes).
+  // Guaranteed problems past the book's line: where some card still makes.
+  // Layouts where every line fails (a 5-0 trump break the book ignores) prove
+  // nothing.
   const [a] = ctx.defenders;
   layouts.sort((x, y) => distance(state, x, a) - distance(state, y, a));
   let chosen = null, failing = 0, tries = 0;
@@ -270,9 +270,10 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
     const scores = ddCardScores(dds, withLayout(state, layout), contract);
     if (!((scores.get(key) ?? 0) < 0)) continue;
     if (dev) {
+      if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue;
       if (tries++ >= 12) break;
       if (!bookLineMakes(dds, ctx, dev, state, layout)) continue;
-    } else if (bookKey ? !((scores.get(bookKey) ?? -1) >= 0) : ![...scores.values()].some(v => v >= 0)) continue;
+    } else if (![...scores.values()].some(v => v >= 0)) continue;
     failing++;
     chosen = layout;
     break;
@@ -282,8 +283,8 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   const current = ddCardScores(dds, state, contract).get(key) ?? 0;
   if (current < 0) {
     ctx.swapped = true;
-    ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey ?? dev?.bookKey, moved: false,
-      ...(dev ? { bookTrick: dev.at.tricks.length } : {}) });
+    ctx.log.push({ trick: state.tricks.length, card: key, book: dev?.bookKey ?? null, moved: false,
+      ...(dev && !book ? { bookTrick: dev.at.tricks.length } : {}) });
     return { ...result, reason: 'fails on the deal as it stands' };
   }
   for (const seat of ctx.defenders) {
@@ -294,8 +295,8 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
     for (const s of SUITS) state.originalRemaining[seat][s] = [...played[s], ...chosen[seat][s]].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
   }
   ctx.swapped = true;
-  ctx.log.push({ trick: state.tricks.length, card: key, book: bookKey ?? dev?.bookKey, moved: true,
-    ...(dev ? { bookTrick: dev.at.tricks.length } : {}) });
+  ctx.log.push({ trick: state.tricks.length, card: key, book: dev?.bookKey ?? null, moved: true,
+    ...(dev && !book ? { bookTrick: dev.at.tricks.length } : {}) });
   return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
 }
 
