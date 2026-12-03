@@ -14,7 +14,9 @@
 //   line         the book's declarer-side cards in order: 'S D5, N DA, S H2, …'
 //   constraints  what the auction, lead and solution show about the defenders'
 //                original hands: { W: { hcp: [min, max], S: [min, max], …,
-//                has: ['SK'], lacks: ['HA'] }, E: { … } }
+//                has: ['SK'], lacks: ['HA'], not: [{ S: [5, 13], H: [4, 5] }] },
+//                E: { … } }; `not` lists hands the auction rules out. A moved
+//                layout always fits them.
 //   testLayouts  layouts the solution discusses (the ones that beat the wrong
 //                lines), as the defenders' original hands: [{ W: 'SKQ..H..', E: … }]
 //
@@ -94,6 +96,9 @@ function fitsConstraints(original, c) {
   if (c.hcp && (hcp < c.hcp[0] || hcp > c.hcp[1])) return false;
   for (const card of c.has || []) if (!original[card[0]].includes(card[1])) return false;
   for (const card of c.lacks || []) if (original[card[0]].includes(card[1])) return false;
+  // Hands the auction rules out, each in this same format: { S: [5, 13], H: [4, 5] }
+  // (with five spades and four or five hearts East responds 1S, not 1H).
+  for (const n of c.not || []) if (fitsConstraints(original, n)) return false;
   return true;
 }
 
