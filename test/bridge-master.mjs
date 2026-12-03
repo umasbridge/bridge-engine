@@ -5,8 +5,8 @@
 //      punished (the deal turns against it) or not. Declarer then plays double
 //      dummy, so a punished alternative must fail even against perfect play.
 //
-// 3. With bookMakes (where the book's line makes): every book card makes double
-//    dummy in the fitting layouts inside the set (SET line otherwise).
+// 3. With bookMakes (where the book's line makes): info on set layouts where a
+//    book card fails double dummy (the engine skips those).
 //
 // BM_FILE=<path> (default data/bridge-master/kantar-tybp.json), BM_FILTER=<num>,
 // BM_DEVIATIONS=0 skips part 2, BM_VERBOSE=1.
@@ -147,7 +147,9 @@ for (const spec of specs) {
       } else card = bridgeMasterDefend(dds, cx, st);
       applyCard(st, card);
     }
-    console.log(`${out.length ? 'SET ' : 'set '} ${spec.num} bookMakes: ${out.length ? out.join('; ') : 'book cards make in all ' + total + ' set layouts checked'}`);
+    // Info: the engine skips such layouts (the book's own card fails there), so
+    // these show where the solution's conditions are wider than double dummy.
+    console.log(`set  ${spec.num} bookMakes: ${out.length ? 'book card fails double dummy (skipped) in: ' + out.join('; ') : 'book cards make in all ' + total + ' set layouts checked'}`);
   }
   if (process.env.BM_DEVIATIONS === '0') continue;
 

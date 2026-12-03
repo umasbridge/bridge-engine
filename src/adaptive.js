@@ -322,7 +322,10 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
     if (bookSet && !inBookSet(ctx, state, layout)) continue;
     const scores = ddCardScores(dds, withLayout(state, layout), contract);
     if (!((scores.get(key) ?? 0) < 0)) continue;
-    if (bookSet) ;
+    // Inside the set, a layout where the book's own card fails double dummy is
+    // one the solution takes for granted won't happen (a 4-0 trump break, an
+    // early ruff): skipped, so the set can be written as the solution states it.
+    if (bookSet) { if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue; }
     else if (dev) {
       if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue;
       if (tries++ >= 12) break;
