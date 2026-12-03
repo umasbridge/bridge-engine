@@ -64,8 +64,7 @@ function createBridgeMaster(spec, state) {
     spec,
     off,                               // why the spec doesn't fit this deal (then no moves)
     defenders: defendersOf(state.declarer),
-    // Line cards the hand doesn't hold (a spec error) would hold the line up forever.
-    line: off ? [] : parseLine(spec.line).filter(c => start.remaining[c.seat]?.[c.suit]?.includes(c.rank)),
+    line: off ? [] : parseLine(spec.line),
     start,                             // the position the user takes over
     path: null,                        // the book's play from there (bookPath)
     swapped: false,
@@ -73,24 +72,23 @@ function createBridgeMaster(spec, state) {
   };
 }
 
-// The spec was made for one deal and one recorded play (spec.md, spec.start):
-// when the problem's deal has since been edited, or its plays differ, the
-// spec's line and layouts no longer apply. Returns the reason, or null.
+// The spec was made for one deal (spec.md). A problem edited since (a spot
+// card corrected) keeps its spec when the spec still fits the deal: the
+// recorded plays match spec.start, every line card is in its hand, and the
+// defenders' hands meet the constraints. The book's line is taken to still
+// make (edits bring a deal in line with the book). Returns why it doesn't
+// fit, or null.
 function specMismatch(spec, state) {
-  const hands = (spec.md || '').replace(/^md\|\d?/, '').replace(/\|$/, '').split(',');
-  const seats = ['S', 'W', 'N', 'E'];
-  for (let i = 0; i < 4; i++) {
-    const want = parseHand(hands[i] || ''), have = state.originalRemaining?.[seats[i]];
-    if (!have) return 'no deal';
-    for (const su of SUITS) {
-      const a = [...want[su]].sort().join(''), b = [...have[su]].sort().join('');
-      if (a !== b) return `the deal differs from the spec's (${seats[i]} ${su})`;
-    }
-  }
   const startPlays = parseLine(spec.start);
   const played = state.playHistory || [];
   for (let i = 0; i < Math.min(played.length, startPlays.length); i++)
     if (played[i].suit !== startPlays[i].suit || played[i].rank !== startPlays[i].rank) return 'the recorded play differs from the spec\'s';
+  const orig = state.originalRemaining;
+  if (!orig) return 'no deal';
+  for (const c of [...startPlays, ...parseLine(spec.line)])
+    if (!orig[c.seat]?.[c.suit]?.includes(c.rank)) return `${c.seat} doesn't hold the ${c.suit}${c.rank} (start or line)`;
+  for (const seat of defendersOf(state.declarer))
+    if (!fitsConstraints(orig[seat], spec.constraints?.[seat])) return `${seat}'s hand doesn't meet the constraints`;
   return null;
 }
 
