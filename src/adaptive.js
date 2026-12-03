@@ -301,7 +301,24 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   const [a] = ctx.defenders;
   layouts.sort((x, y) => distance(state, x, a) - distance(state, y, a));
   let chosen = null, failing = 0, tries = 0;
-  for (const layout of layouts) {
+  // Past the book's line the book has no card here: a card is judged only when
+  // some card makes in every set layout that fits the play so far (what the
+  // book's line, followed to here, can still do). With no such card the book is
+  // silent on this decision (1.38: a diamond guess the solution never
+  // mentions), and nothing moves.
+  if (bookSet && !book) {
+    const inSet = layouts.filter(l => inBookSet(ctx, state, l));
+    const all = new Map(), fails = [];
+    for (const layout of inSet) {
+      const scores = ddCardScores(dds, withLayout(state, layout), contract);
+      for (const [k, v] of scores) if (v >= 0) all.set(k, (all.get(k) || 0) + 1);
+      if ((scores.get(key) ?? 0) < 0) fails.push(layout);
+    }
+    // Having left the book's line before its end (dev) the user made the guess
+    // himself (1.22: SA at trick 4, then neither heart is safe): judged anyway.
+    const sure = [...all].some(([, n]) => n === inSet.length);
+    if ((sure || dev) && fails.length) { chosen = fails[0]; failing = fails.length; }
+  } else for (const layout of layouts) {
     if (bookSet && !inBookSet(ctx, state, layout)) continue;
     const scores = ddCardScores(dds, withLayout(state, layout), contract);
     if (!((scores.get(key) ?? 0) < 0)) continue;
@@ -628,4 +645,4 @@ async function findBridgeMasterSpec(problemId) {
   return (await loadBridgeMasterSpecs()).get(problemId) || null;
 }
 
-export { bookCard, bookPath, ddDefenderCard, loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };
+export { inBookSet, bookCard, bookPath, ddDefenderCard, loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };

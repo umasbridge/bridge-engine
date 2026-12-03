@@ -59,7 +59,23 @@
   "line": "S SJ, S D4, N DA, N C8, S C4",
   "constraints": {},
   "testLayouts": [],
-  "note": "Take the double club finesse, running the eight from dummy and repeating it later."
+  "note": "Take the double club finesse, running the eight from dummy and repeating it later.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "CJ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "d5f00f59-64c4-47da-9c32-2a278d7f3b13",
@@ -109,7 +125,21 @@
   "line": "S DK, N D5, S SA, N S2, S S6, N SK, N HA, S D8, N HQ, S D9",
   "constraints": {},
   "testLayouts": [],
-  "note": "Draw two trumps, then run the heart honours from dummy as a ruffing finesse, shedding diamond losers."
+  "note": "Draw two trumps, then run the heart honours from dummy as a ruffing finesse, shedding diamond losers.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      3
+     ],
+     "D": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3db35c95-6e2e-418d-82c4-bebb9ea84fff",
@@ -130,7 +160,54 @@
    }
   },
   "testLayouts": [],
-  "note": "Only East holding the trump ace gives a chance, so lead the king hoping for a doubleton or singleton queen."
+  "note": "Only East holding the trump ace gives a chance, so lead the king hoping for a doubleton or singleton queen.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "HA"
+     ],
+     "S": [
+      2,
+      13
+     ],
+     "C": [
+      2,
+      13
+     ]
+    },
+    "W": {
+     "H": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "HA"
+     ],
+     "S": [
+      2,
+      13
+     ],
+     "C": [
+      2,
+      13
+     ]
+    },
+    "W": {
+     "H": [
+      1,
+      1
+     ],
+     "has": [
+      "HQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "b45bbdc0-978b-4610-8ecd-42b585f3eaad",
@@ -193,7 +270,52 @@
   "line": "N DA, S D4, N H8, S HK, S HQ, N H9, S CA, N C8, S CK, N C9, S S2, N SA, N SQ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Try to drop the club queen first, then fall back on the spade ruffing finesse."
+  "note": "Try to drop the club queen first, then fall back on the spade ruffing finesse.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "SK"
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "CQ"
+     ]
+    },
+    "E": {
+     "D": [
+      1,
+      13
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "CQ"
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "9b507dd1-2684-4018-be26-24ba93d32950",
@@ -221,7 +343,30 @@
   "line": "S H7, N H9, N C7, S CQ, S CA, N D2, S D5, N DA",
   "constraints": {},
   "testLayouts": [],
-  "note": "Only seven crossruff tricks plus two aces, so the club finesse is needed before crossruffing."
+  "note": "Only seven crossruff tricks plus two aces, so the club finesse is needed before crossruffing.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "CK"
+     ],
+     "D": [
+      1,
+      13
+     ]
+    },
+    "W": {
+     "C": [
+      2,
+      13
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "74a51fff-1814-4abd-8da1-d7792a7e6ca0",
@@ -305,7 +450,24 @@
    }
   },
   "testLayouts": [],
-  "note": "Draw trumps and take the heart finesse; if it loses, the opener holds the spade ace, so play toward the jack."
+  "note": "Draw trumps and take the heart finesse; if it loses, the opener holds the spade ace, so play toward the jack.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "HK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "HK",
+      "SQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "57901612-98d8-432c-8e9b-40a09a8517e2",
@@ -350,7 +512,50 @@
   "line": "S HA, S CA, N C5, S C4, N CK, N DQ, S D3, N D4",
   "constraints": {},
   "testLayouts": [],
-  "note": "After trumps prove 3-1, cash the diamond queen and finesse the ten to set up discards."
+  "note": "After trumps prove 3-1, cash the diamond queen and finesse the ten to set up discards.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "DJ"
+     ]
+    },
+    "W": {
+     "D": [
+      3,
+      13
+     ],
+     "S": [
+      2,
+      13
+     ],
+     "has": [
+      "CQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "DJ"
+     ],
+     "C": [
+      2,
+      2
+     ]
+    },
+    "W": {
+     "D": [
+      3,
+      13
+     ],
+     "S": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "f2b4a8f9-4378-49ff-9dff-623ea90b5a4f",
@@ -402,7 +607,78 @@
    }
   },
   "testLayouts": [],
-  "note": "Ruff out the diamonds before tackling trumps; the diamond count shows how to play for the trump queen."
+  "note": "Ruff out the diamonds before tackling trumps; the diamond count shows how to play for the trump queen.",
+  "bookMakes": [
+   {
+    "W": {
+     "D": [
+      3,
+      3
+     ],
+     "S": [
+      1,
+      4
+     ],
+     "H": [
+      2,
+      13
+     ],
+     "has": [
+      "SQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "D": [
+      4,
+      13
+     ],
+     "S": [
+      1,
+      4
+     ],
+     "H": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "D": [
+      2,
+      13
+     ],
+     "has": [
+      "SQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "D": [
+      2,
+      2
+     ],
+     "lacks": [
+      "SQ"
+     ],
+     "S": [
+      1,
+      4
+     ],
+     "H": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "D": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "a47e8970-c94a-4aac-b1b2-1eba770812af",
@@ -468,7 +744,38 @@
    }
   },
   "testLayouts": [],
-  "note": "Ruff a spade and play diamonds toward the ten, placing the club ace with West after the weak two."
+  "note": "Ruff a spade and play diamonds toward the ten, placing the club ace with West after the weak two.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      3,
+      3
+     ],
+     "D": [
+      3,
+      4
+     ],
+     "C": [
+      2,
+      13
+     ],
+     "has": [
+      "CA",
+      "DA"
+     ]
+    },
+    "E": {
+     "C": [
+      2,
+      13
+     ],
+     "has": [
+      "DJ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "b4619343-2825-4bff-8e93-c4582374e22c",
@@ -508,7 +815,20 @@
    }
   },
   "testLayouts": [],
-  "note": "The opener needs the diamond ace for his bid, so play the king; the heart finesse must then work."
+  "note": "The opener needs the diamond ace for his bid, so play the king; the heart finesse must then work.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "HK"
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "038738ad-2d79-47f3-8215-6ae69532f763",
@@ -676,7 +996,24 @@
   "line": "N D2, S DA, S H2, N H3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Duck a heart early to keep the spade queen as entry for a 3-3 break, else the club finesse."
+  "note": "Duck a heart early to keep the spade queen as entry for a 3-3 break, else the club finesse.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "CQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "e16ab895-dfe3-4f8e-8de1-3f6d5f8f1b5d",
@@ -690,7 +1027,29 @@
   "line": "N DA, S D4, N HJ, S H6",
   "constraints": {},
   "testLayouts": [],
-  "note": "Set up hearts before drawing trumps so a diamond loser goes on the third heart."
+  "note": "Set up hearts before drawing trumps so a diamond loser goes on the third heart.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      3,
+      5
+     ],
+     "D": [
+      2,
+      5
+     ],
+     "S": [
+      1,
+      4
+     ],
+     "C": [
+      2,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "8ec8af7b-bbd4-42a3-b410-ae59eddf2276",
@@ -718,7 +1077,89 @@
   "line": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Draw two rounds of trumps; if a trump is still out, take the heart finesse of the ten for a spade discard."
+  "note": "Draw two rounds of trumps; if a trump is still out, take the heart finesse of the ten for a spade discard.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      2,
+      2
+     ],
+     "has": [
+      "CQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      2,
+      2
+     ],
+     "has": [
+      "CQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "HJ",
+      "CQ"
+     ],
+     "C": [
+      3,
+      3
+     ],
+     "H": [
+      3,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "HJ"
+     ]
+    },
+    "E": {
+     "has": [
+      "CQ"
+     ],
+     "C": [
+      3,
+      3
+     ],
+     "H": [
+      3,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "4072fe24-1db5-40a0-94c4-278d182c2b79",
@@ -764,7 +1205,50 @@
    }
   },
   "testLayouts": [],
-  "note": "Ruff the lead to keep the HA as a discard, draw trumps, then lead clubs twice from hand toward the A-10."
+  "note": "Ruff the lead to keep the HA as a discard, draw trumps, then lead clubs twice from hand toward the A-10.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "CJ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      4,
+      6
+     ],
+     "lacks": [
+      "CK"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "8d6adbfb-b59f-4dc7-822e-cbacdfbd7f35",
@@ -799,7 +1283,38 @@
   "line": "N H3, S HA, S D2, N DQ, N DA, S D3, N D9, S H2, S S3, N SA, N SK, S S6, N S7, S HK, S C2, N CA, N S9, S HT, S C4, N H8, N HQ, S C6, N HJ, S C8, N ST, S CQ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Take the diamond finesse, then ruff a diamond and two spades in hand so the fifth spade is set up even when spades are 4-2."
+  "note": "Take the diamond finesse, then ruff a diamond and two spades in hand so the fifth spade is set up even when spades are 4-2.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "DK"
+     ],
+     "S": [
+      2,
+      4
+     ],
+     "H": [
+      3,
+      3
+     ],
+     "C": [
+      1,
+      13
+     ]
+    },
+    "E": {
+     "D": [
+      3,
+      13
+     ],
+     "C": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3e72624d-ed7f-4de7-b0b1-e08f1bdfb726",
@@ -813,7 +1328,21 @@
   "line": "N H3, S HK, S D2, N DA, N D5, S H6, S H7, N HA, N DK, S C5, N DQ, S CT",
   "constraints": {},
   "testLayouts": [],
-  "note": "Ruff a diamond early and keep the H2 so the H4 stays as a later entry to the long diamonds."
+  "note": "Ruff a diamond early and keep the H2 so the H4 stays as a later entry to the long diamonds.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      2,
+      3
+     ],
+     "D": [
+      2,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "851ca11f-06df-402a-87a9-b9f5906ab008",
@@ -848,7 +1377,30 @@
    }
   },
   "testLayouts": [],
-  "note": "East holds the HA; strip the spades from hand first so East's spade return is ruffed high and West cannot promote the HJ."
+  "note": "East holds the HA; strip the spades from hand first so East's spade return is ruffed high and West cannot promote the HJ.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "HJ"
+     ],
+     "H": [
+      1,
+      2
+     ]
+    },
+    "E": {
+     "D": [
+      3,
+      13
+     ],
+     "C": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "6c77e761-b29d-42fe-a13a-c2020529971f",
@@ -862,7 +1414,48 @@
   "line": "N H8, S H5, N C4, S CQ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Win the trump lead in dummy and lead a club to the queen at once, keeping trump entries to ruff clubs and endplay West."
+  "note": "Win the trump lead in dummy and lead a club to the queen at once, keeping trump entries to ruff clubs and endplay West.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "CK"
+     ],
+     "C": [
+      2,
+      13
+     ]
+    },
+    "W": {
+     "C": [
+      2,
+      13
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CK",
+      "DK"
+     ],
+     "C": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "C": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "f3fcf034-5f9f-4b2b-a5c6-9b8117a37c50",
@@ -915,7 +1508,31 @@
    }
   },
   "testLayouts": [],
-  "note": "Keep the C6 to give two club entries to hand, and lose the first diamond finesse with a low card so the nine can be run next."
+  "note": "Keep the C6 to give two club entries to hand, and lose the first diamond finesse with a low card so the nine can be run next.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "DK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      2
+     ],
+     "has": [
+      "DQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "29c067d2-e67e-4a80-9ac7-2d55e3b0bddb",
@@ -929,7 +1546,69 @@
   "line": "N DA, S DQ, N S2, S S8",
   "constraints": {},
   "testLayouts": [],
-  "note": "Lead low spade to the eight: if it loses to an honour, the ace may drop the other one; otherwise fall back on the club finesse."
+  "note": "Lead low spade to the eight: if it loses to an honour, the ace may drop the other one; otherwise fall back on the club finesse.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "SK",
+      "SQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "S": [
+      1,
+      2
+     ],
+     "has": [
+      "SK"
+     ]
+    }
+   },
+   {
+    "E": {
+     "S": [
+      1,
+      2
+     ],
+     "has": [
+      "SQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      3
+     ],
+     "has": [
+      "CQ"
+     ]
+    },
+    "E": {
+     "S": [
+      3,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      3
+     ],
+     "has": [
+      "CQ",
+      "SK",
+      "SQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "4793c5c6-0d06-4d83-b8df-542ee2517978",
@@ -959,7 +1638,41 @@
    }
   },
   "testLayouts": [],
-  "note": "Cash CA and lead toward the jack; if East shows out, strip diamonds and endplay East with the spade honours."
+  "note": "Cash CA and lead toward the jack; if East shows out, strip diamonds and endplay East with the spade honours.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CK"
+     ]
+    },
+    "E": {
+     "has": [
+      "SK",
+      "SQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CK"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "943c3943-c435-4c14-8a03-eaf8640ddccc",
@@ -973,7 +1686,84 @@
   "line": "N SQ, S S6, N H4, S H8",
   "constraints": {},
   "testLayouts": [],
-  "note": "Lead a heart toward the eight: if an honour wins it, the ten can later be run for three heart tricks."
+  "note": "Lead a heart toward the eight: if an honour wins it, the ten can later be run for three heart tricks.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      2,
+      3
+     ],
+     "has": [
+      "HK"
+     ],
+     "not": [
+      {
+       "H": [
+        2,
+        2
+       ],
+       "has": [
+        "H9"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      2,
+      3
+     ],
+     "has": [
+      "HQ"
+     ],
+     "not": [
+      {
+       "H": [
+        2,
+        2
+       ],
+       "has": [
+        "H9"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      2,
+      4
+     ],
+     "has": [
+      "HK",
+      "HQ"
+     ],
+     "not": [
+      {
+       "H": [
+        4,
+        4
+       ],
+       "has": [
+        "H9"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      3,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "265b8544-0b5f-4e08-9b36-62ac4bd43643",
@@ -994,7 +1784,32 @@
    }
   },
   "testLayouts": [],
-  "note": "Finesse the club nine, hoping West has the ten as well as the ace."
+  "note": "Finesse the club nine, hoping West has the ten as well as the ace.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      2,
+      4
+     ],
+     "has": [
+      "CT"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      5,
+      5
+     ],
+     "has": [
+      "CT",
+      "CA"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "7fe42ed7-3138-4b5c-851b-956036609a59",
@@ -1008,7 +1823,31 @@
   "line": "N DJ, N S5",
   "constraints": {},
   "testLayouts": [],
-  "note": "Win in dummy and lead a low spade, so East winning the ace and giving a ruff costs only one more trick."
+  "note": "Win in dummy and lead a low spade, so East winning the ace and giving a ruff costs only one more trick.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      0,
+      4
+     ],
+     "H": [
+      1,
+      13
+     ],
+     "D": [
+      2,
+      2
+     ]
+    },
+    "E": {
+     "H": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "6497a418-6d35-4a57-8aae-9a3732d6e35d",
@@ -1022,7 +1861,16 @@
   "line": "N SK, S S3, N C3, S CK, S D3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Lead a diamond toward the king (ace onside about half the time), better than playing hearts for Q-10 onside."
+  "note": "Lead a diamond toward the king (ace onside about half the time), better than playing hearts for Q-10 onside.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "DA"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "d650ecdd-d437-4184-bf2b-e99e0f2eca51",
@@ -1036,7 +1884,25 @@
   "line": "N D4, S C2, N H3, S HK, S D5, N DQ, N H4, S D6, S DA, N DJ, S S2, N SA, N HA, S C8, N H5, S D7",
   "constraints": {},
   "testLayouts": [],
-  "note": "Cross on the HK and draw a round of trumps, then set up dummy's long heart by ruffing."
+  "note": "Cross on the HK and draw a round of trumps, then set up dummy's long heart by ruffing.",
+  "bookMakes": [
+   {
+    "W": {
+     "D": [
+      2,
+      3
+     ],
+     "H": [
+      4,
+      4
+     ],
+     "S": [
+      0,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "c7cede08-704f-4138-b8ea-012982839d01",
@@ -1050,7 +1916,64 @@
   "line": "N C3, S CA, S DA, N D7, S DK, N D8, S SJ, N D9",
   "constraints": {},
   "testLayouts": [],
-  "note": "Test diamonds with two top honours; if West shows out, take the spade finesse to reach dummy and finesse East's jack."
+  "note": "Test diamonds with two top honours; if West shows out, take the spade finesse to reach dummy and finesse East's jack.",
+  "bookMakes": [
+   {
+    "E": {
+     "D": [
+      2,
+      3
+     ]
+    },
+    "W": {
+     "C": [
+      1,
+      4
+     ]
+    }
+   },
+   {
+    "E": {
+     "D": [
+      4,
+      4
+     ],
+     "has": [
+      "DJ"
+     ]
+    },
+    "W": {
+     "has": [
+      "SQ"
+     ],
+     "C": [
+      1,
+      4
+     ],
+     "S": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "E": {
+     "D": [
+      4,
+      4
+     ],
+     "lacks": [
+      "DJ"
+     ]
+    },
+    "W": {
+     "C": [
+      1,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "4706db82-a51a-4815-b955-e3b584ebefe1",
@@ -1109,7 +2032,33 @@
    }
   },
   "testLayouts": [],
-  "note": "West must hold the SA, so ruff, cross to dummy and lead the ten, then finesse the eight later."
+  "note": "West must hold the SA, so ruff, cross to dummy and lead the ten, then finesse the eight later.",
+  "bookMakes": [
+   {
+    "E": {
+     "S": [
+      3,
+      3
+     ],
+     "has": [
+      "SJ",
+      "S9"
+     ],
+     "H": [
+      6,
+      6
+     ],
+     "D": [
+      2,
+      13
+     ],
+     "C": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "eb08daee-9243-4bdd-b84c-7fe29cfd5720",
@@ -1123,7 +2072,34 @@
   "line": "N H2, S C3, N CK, N CQ, S H5, S SQ, N S3, S S5, N SA, N DQ, S D3, N D4, S DA, S DK, N S7, S SJ, N S6",
   "constraints": {},
   "testLayouts": [],
-  "note": "Strip East of his side cards and throw West in with a spade so East must ruff and lead away from the HQ."
+  "note": "Strip East of his side cards and throw West in with a spade so East must ruff and lead away from the HQ.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      3,
+      3
+     ],
+     "has": [
+      "SK"
+     ]
+    },
+    "E": {
+     "S": [
+      2,
+      2
+     ],
+     "D": [
+      3,
+      3
+     ],
+     "C": [
+      3,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "7e08f225-2e93-44c7-a42a-8488c9340847",
@@ -1137,7 +2113,61 @@
   "line": "N H6, S HA, S CA, N C3, S C2, N C9",
   "constraints": {},
   "testLayouts": [],
-  "note": "Win the heart in hand to keep dummy's king as an entry; if the C10 drops, finesse the nine."
+  "note": "Win the heart in hand to keep dummy's king as an entry; if the C10 drops, finesse the nine.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CT"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CT"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "E": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CK"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3b5e9f15-ced2-4333-8089-1bfdbd0d933f",
@@ -1151,7 +2181,32 @@
   "line": "S H2, N S2, S SJ, S SK, N S3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Win the lead with dummy's jack and take the spade finesse at once."
+  "note": "Win the lead with dummy's jack and take the spade finesse at once.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "SQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "SQ"
+     ]
+    },
+    "E": {
+     "has": [
+      "DK"
+     ],
+     "D": [
+      1,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "78fe04aa-c33e-43c4-ba64-3ca4e3eaf7e1",
@@ -1194,7 +2249,24 @@
   "line": "N C2, S CA, S DK, N D4, S DJ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Cash the DK and run the jack; if East wins, he cannot lead hearts safely."
+  "note": "Cash the DK and run the jack; if East wins, he cannot lead hearts safely.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "DQ"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "DQ",
+      "HK"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "2579cbdf-b4a3-4bd8-9578-1a297fd148a1",
@@ -1221,7 +2293,43 @@
    }
   },
   "testLayouts": [],
-  "note": "Lead a heart toward the queen first; if West wins it, try clubs before falling back on the diamond finesse."
+  "note": "Lead a heart toward the queen first; if West wins it, try clubs before falling back on the diamond finesse.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "DK"
+     ]
+    },
+    "W": {
+     "has": [
+      "HA"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "CJ"
+     ],
+     "C": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CJ"
+     ],
+     "C": [
+      1,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "63f498fe-049d-47f0-9017-b24b2e9a1bb9",
@@ -1257,7 +2365,17 @@
    }
   },
   "testLayouts": [],
-  "note": "Win the heart in dummy and run four spades: East, with the long hearts and the DA, must unguard clubs or hearts."
+  "note": "Win the heart in dummy and run four spades: East, with the long hearts and the DA, must unguard clubs or hearts.",
+  "bookMakes": [
+   {
+    "E": {
+     "C": [
+      4,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "33c41401-cd0d-4d95-a43b-4751a62c8e28",
@@ -1271,7 +2389,46 @@
   "line": "N DA, S D7, N C3, S CQ, N C6, S CA, S SJ, N S2, S S4, N SA",
   "constraints": {},
   "testLayouts": [],
-  "note": "Club finesse first; once it loses, five spade tricks are needed, so run the jack and finesse the nine against QTx with West."
+  "note": "Club finesse first; once it loses, five spade tricks are needed, so run the jack and finesse the nine against QTx with West.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "CK"
+     ]
+    },
+    "W": {
+     "S": [
+      2,
+      6
+     ],
+     "not": [
+      {
+       "S": [
+        2,
+        2
+       ],
+       "has": [
+        "SQ"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CK",
+      "SQ",
+      "ST"
+     ],
+     "S": [
+      3,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "b7cd7a63-4911-48e5-8956-e8c922c5032a",
@@ -1296,7 +2453,35 @@
   "line": "S S2, S SA, N S3, N HA, S H3, N C3, S CA, S H2, N HT",
   "constraints": {},
   "testLayouts": [],
-  "note": "Duck the first spade to keep West off lead, then take the heart finesse into the safe hand."
+  "note": "Duck the first spade to keep West off lead, then take the heart finesse into the safe hand.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      1,
+      3
+     ],
+     "C": [
+      2,
+      13
+     ],
+     "D": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "C": [
+      2,
+      13
+     ],
+     "D": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "d37c906c-801b-4a4c-9295-bdbe8551a0de",
@@ -1321,7 +2506,31 @@
   "line": "N HJ, S C9, N D7, S DA, S S4, N SK, N H9, S D9",
   "constraints": {},
   "testLayouts": [],
-  "note": "Loser-on-loser with the HJ sets up the H9 for the fourth diamond."
+  "note": "Loser-on-loser with the HJ sets up the H9 for the fourth diamond.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      1,
+      3
+     ],
+     "H": [
+      3,
+      13
+     ]
+    },
+    "E": {
+     "H": [
+      3,
+      13
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "f39864f3-0eab-4e87-9ef7-447651f88b63",
@@ -1335,7 +2544,43 @@
   "line": "N HA, S H2, N D2, S DA, S D3, N S3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Give up a diamond early while dummy still has trumps, so one more ruff sets up the suit."
+  "note": "Give up a diamond early while dummy still has trumps, so one more ruff sets up the suit.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      1,
+      13
+     ],
+     "D": [
+      2,
+      4
+     ],
+     "C": [
+      1,
+      4
+     ],
+     "H": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "S": [
+      1,
+      13
+     ],
+     "C": [
+      1,
+      4
+     ],
+     "H": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "8947b1b5-34a6-49bd-8345-15ae7cb15925",
@@ -1349,7 +2594,25 @@
   "line": "S D3, N DK, N D9, S DA",
   "constraints": {},
   "testLayouts": [],
-  "note": "Lead to the DK and run the nine, keeping the DA as an entry to try clubs if diamonds are 4-1."
+  "note": "Lead to the DK and run the nine, keeping the DA as an entry to try clubs if diamonds are 4-1.",
+  "bookMakes": [
+   {
+    "W": {
+     "D": [
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      4,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "777bb739-e498-41ab-9ae6-889c4dcca65d",
@@ -1380,7 +2643,30 @@
    }
   },
   "testLayouts": [],
-  "note": "Locate the HA first: a passed East with DAQ and HA cannot hold the SK, so play for the drop."
+  "note": "Locate the HA first: a passed East with DAQ and HA cannot hold the SK, so play for the drop.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "SK"
+     ],
+     "S": [
+      1,
+      1
+     ],
+     "H": [
+      2,
+      13
+     ]
+    },
+    "E": {
+     "H": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "7f194688-9768-47c5-8488-4111206db3a7",
@@ -1418,7 +2704,20 @@
    }
   },
   "testLayouts": [],
-  "note": "Ruff a spade, pitch dummy's spade on the DA and ruff a diamond, then play on hearts keeping trump control."
+  "note": "Ruff a spade, pitch dummy's spade on the DA and ruff a diamond, then play on hearts keeping trump control.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "CA"
+     ],
+     "C": [
+      4,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3ae544c7-7b87-49d0-bb8e-382790305fbf",
@@ -1463,7 +2762,28 @@
    }
   },
   "testLayouts": [],
-  "note": "West, a passed hand with HA and CA, cannot have the DK: lead to the ace and then up to the queen."
+  "note": "West, a passed hand with HA and CA, cannot have the DK: lead to the ace and then up to the queen.",
+  "bookMakes": [
+   {
+    "E": {
+     "D": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "E": {
+     "D": [
+      4,
+      5
+     ],
+     "lacks": [
+      "DJ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "ac57efcd-d752-4798-aa83-74330ea5cf9e",
@@ -1477,7 +2797,51 @@
   "line": "N CA, N H4, S HA, S HK",
   "constraints": {},
   "testLayouts": [],
-  "note": "Test trumps with the ace and king before choosing between a diamond ruff and a diamond finesse."
+  "note": "Test trumps with the ace and king before choosing between a diamond ruff and a diamond finesse.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      2,
+      3
+     ],
+     "D": [
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      4,
+      4
+     ],
+     "D": [
+      2,
+      3
+     ],
+     "has": [
+      "DQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      1,
+      1
+     ],
+     "D": [
+      2,
+      3
+     ],
+     "has": [
+      "DQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "c8a0dae7-0322-427c-bdfe-bc31f47e5909",
@@ -1491,7 +2855,34 @@
   "line": "S HA, S CA, N C3, S HK, N H5, S H3, N H7, S H9, N S9",
   "constraints": {},
   "testLayouts": [],
-  "note": "Unblock the CA, duck a heart, then ruff a heart with dummy's nine, which is also the entry to the CK."
+  "note": "Unblock the CA, duck a heart, then ruff a heart with dummy's nine, which is also the entry to the CK.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      3
+     ],
+     "H": [
+      4,
+      4
+     ],
+     "D": [
+      2,
+      4
+     ],
+     "C": [
+      2,
+      5
+     ]
+    },
+    "E": {
+     "lacks": [
+      "ST"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "46cefdf1-2860-4b7b-b6a9-a5cfb43beeab",
@@ -1517,7 +2908,48 @@
    }
   },
   "testLayouts": [],
-  "note": "East needs the HK for the contract to make, so as a passed hand he cannot also hold the SA: play the king, then finesse in hearts."
+  "note": "East needs the HK for the contract to make, so as a passed hand he cannot also hold the SA: play the king, then finesse in hearts.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "SA"
+     ]
+    },
+    "E": {
+     "has": [
+      "HK"
+     ],
+     "H": [
+      1,
+      2
+     ],
+     "S": [
+      1,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "SA"
+     ]
+    },
+    "E": {
+     "has": [
+      "HK"
+     ],
+     "lacks": [
+      "HT"
+     ],
+     "S": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "8e2b214d-0dca-410f-a65f-ab14bba2beb8",
@@ -1531,7 +2963,42 @@
   "line": "N C8, S CA, S DK, N D5",
   "constraints": {},
   "testLayouts": [],
-  "note": "Knock out the DA, then try the hearts and fall back on the spade finesses."
+  "note": "Knock out the DA, then try the hearts and fall back on the spade finesses.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "HQ"
+     ],
+     "H": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "HQ"
+     ],
+     "H": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "SQ"
+     ],
+     "S": [
+      1,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "94d8a543-ffed-4abe-af77-327a9df5d213",
@@ -1545,7 +3012,25 @@
   "line": "N CA, N CQ, S SK",
   "constraints": {},
   "testLayouts": [],
-  "note": "Cash the CA, then lead the CQ shedding the SK so the SQ becomes an entry to the clubs."
+  "note": "Cash the CA, then lead the CQ shedding the SK so the SQ becomes an entry to the clubs.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "CK",
+      "HK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CK",
+      "DK"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "60b2068d-e2c3-4b16-af36-e1c209e21e54",
@@ -1576,7 +3061,25 @@
    }
   },
   "testLayouts": [],
-  "note": "Ruff the last heart and run trumps to squeeze West in the minors."
+  "note": "Ruff the last heart and run trumps to squeeze West in the minors.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      2
+     ],
+     "D": [
+      4,
+      13
+     ],
+     "C": [
+      4,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "5d25754b-cc53-460d-87de-c944c97d3242",
@@ -1619,7 +3122,37 @@
    }
   },
   "testLayouts": [],
-  "note": "A scissors coup: lead a diamond at once to cut the defenders' club ruff."
+  "note": "A scissors coup: lead a diamond at once to cut the defenders' club ruff.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "SA",
+      "SK",
+      "SQ",
+      "DA"
+     ],
+     "S": [
+      4,
+      4
+     ],
+     "C": [
+      3,
+      3
+     ],
+     "H": [
+      3,
+      13
+     ]
+    },
+    "E": {
+     "H": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "f6ae1452-d13c-4f1c-acdb-dc955fe95fea",
@@ -1660,7 +3193,49 @@
   "line": "S C4, N C9, N CK, N D2, S DA, S CA, N D3, S CQ, N D4, S D5, N S9, N H5, S SJ, S SQ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Run clubs through West for two diamond discards, then ruff the last diamond."
+  "note": "Run clubs through West for two diamond discards, then ruff the last diamond.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "S8",
+      "CJ"
+     ],
+     "C": [
+      4,
+      4
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CJ"
+     ],
+     "D": [
+      1,
+      13
+     ]
+    },
+    "E": {
+     "has": [
+      "S8"
+     ],
+     "C": [
+      4,
+      4
+     ],
+     "D": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "30f4ae90-916d-4f3d-94d6-5416ac33a898",
@@ -1674,7 +3249,40 @@
   "line": "S H3, N HK, N CJ, S C3",
   "constraints": {},
   "testLayouts": [],
-  "note": "Take the club finesse so that only West can win it, then test hearts before the diamond finesse."
+  "note": "Take the club finesse so that only West can win it, then test hearts before the diamond finesse.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "CQ",
+      "SA",
+      "SK"
+     ],
+     "S": [
+      3,
+      4
+     ],
+     "H": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CQ",
+      "SA",
+      "SK",
+      "DK"
+     ],
+     "S": [
+      3,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "fbd2fdad-7ad4-4bea-b854-54e2b85c0c16",
@@ -1725,7 +3333,71 @@
   "line": "N D8, S HT, S HK, N H5, S H7, N H9, N HA, S S2, N C3, S C4",
   "constraints": {},
   "testLayouts": [],
-  "note": "Ruff a diamond high and lead the HK to see the trump break; finesse the nine if East shows out."
+  "note": "Ruff a diamond high and lead the HK to see the trump break; finesse the nine if East shows out.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      2,
+      4
+     ],
+     "C": [
+      2,
+      4
+     ],
+     "D": [
+      2,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      1,
+      1
+     ],
+     "C": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      1,
+      1
+     ],
+     "C": [
+      2,
+      2
+     ],
+     "has": [
+      "CJ",
+      "CT"
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      1,
+      1
+     ],
+     "C": [
+      4,
+      4
+     ]
+    },
+    "E": {
+     "has": [
+      "CJ",
+      "CT"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "03e219c0-94db-4c71-86b1-14f638078b5f",
@@ -1883,7 +3555,41 @@
    }
   },
   "testLayouts": [],
-  "note": "The only chance is to drop a singleton or doubleton DQ, keeping the HA as the entry to the long diamonds."
+  "note": "The only chance is to drop a singleton or doubleton DQ, keeping the HA as the entry to the long diamonds.",
+  "bookMakes": [
+   {
+    "W": {
+     "D": [
+      2,
+      2
+     ],
+     "has": [
+      "DQ"
+     ],
+     "H": [
+      2,
+      6
+     ]
+    }
+   },
+   {
+    "W": {
+     "H": [
+      2,
+      6
+     ]
+    },
+    "E": {
+     "D": [
+      2,
+      2
+     ],
+     "has": [
+      "DQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3c538850-7ab7-4e00-a721-32b1aef24b0d",
@@ -1974,7 +3680,63 @@
    }
   },
   "testLayouts": [],
-  "note": "Strip diamonds and throw West in with the doubleton heart honour so he must lead a club or give a ruff and discard."
+  "note": "Strip diamonds and throw West in with the doubleton heart honour so he must lead a club or give a ruff and discard.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      5,
+      5
+     ],
+     "H": [
+      2,
+      2
+     ],
+     "D": [
+      2,
+      2
+     ],
+     "C": [
+      4,
+      4
+     ],
+     "lacks": [
+      "CJ"
+     ],
+     "has": [
+      "CK",
+      "HJ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      5,
+      5
+     ],
+     "H": [
+      2,
+      2
+     ],
+     "D": [
+      2,
+      2
+     ],
+     "C": [
+      4,
+      4
+     ],
+     "lacks": [
+      "CJ"
+     ],
+     "has": [
+      "CK",
+      "HQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "bcaa4879-59bc-4474-9823-523d6f464ceb",
@@ -1988,7 +3750,71 @@
   "line": "N HQ, S HJ, N C4, S S3, S S4, N SK, N S2, S S9, S D5, N DA, N C5, S S5, S D6, N DK, N CA, S D7, N C6",
   "constraints": {},
   "testLayouts": [],
-  "note": "Ruff a club early so that, if East has all four trumps, declarer can shorten himself enough for a trump coup."
+  "note": "Ruff a club early so that, if East has all four trumps, declarer can shorten himself enough for a trump coup.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      2
+     ]
+    },
+    "E": {
+     "H": [
+      2,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      1,
+      1
+     ],
+     "has": [
+      "SQ"
+     ]
+    },
+    "E": {
+     "H": [
+      2,
+      13
+     ]
+    }
+   },
+   {
+    "E": {
+     "S": [
+      1,
+      1
+     ],
+     "has": [
+      "SQ"
+     ],
+     "H": [
+      2,
+      13
+     ]
+    }
+   },
+   {
+    "E": {
+     "S": [
+      4,
+      4
+     ],
+     "D": [
+      2,
+      2
+     ],
+     "C": [
+      3,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "48fed9ef-bc7e-47de-9838-fd950cf4ed8b",
@@ -2073,7 +3899,26 @@
    }
   },
   "testLayouts": [],
-  "note": "Duck the diamond lead to cut East off, then lose the spade to West so East can never lead a club through."
+  "note": "Duck the diamond lead to cut East off, then lose the spade to West so East can never lead a club through.",
+  "bookMakes": [
+   {
+    "W": {
+     "H": [
+      3,
+      3
+     ],
+     "has": [
+      "SK",
+      "CA"
+     ]
+    },
+    "E": {
+     "has": [
+      "CQ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "bf786223-e42e-4a82-a045-ffed586f6404",
@@ -2104,7 +3949,27 @@
    }
   },
   "testLayouts": [],
-  "note": "Draw trumps, take the club finesse, cash the CA and exit in hearts so the defenders must open clubs or diamonds."
+  "note": "Draw trumps, take the club finesse, cash the CA and exit in hearts so the defenders must open clubs or diamonds.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "CK"
+     ],
+     "C": [
+      3,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "718c9041-4ee5-48d0-ad9c-ec5a243da072",
@@ -2147,7 +4012,21 @@
    }
   },
   "testLayouts": [],
-  "note": "Cash West out of spades, then throw him in with the HQ so he must lead a minor into a tenace."
+  "note": "Cash West out of spades, then throw him in with the HQ so he must lead a minor into a tenace.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      2
+     ],
+     "H": [
+      3,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "670fe573-e844-4414-983b-271d28d50027",
@@ -2168,7 +4047,21 @@
    }
   },
   "testLayouts": [],
-  "note": "Shorten your trumps with club ruffs, using spade entries, so that you end over East's T5 with Q9."
+  "note": "Shorten your trumps with club ruffs, using spade entries, so that you end over East's T5 with Q9.",
+  "bookMakes": [
+   {
+    "E": {
+     "D": [
+      4,
+      4
+     ],
+     "S": [
+      2,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "4c41b356-9c4e-4d4a-9c25-ecb956ba3fd6",
@@ -2211,7 +4104,25 @@
    }
   },
   "testLayouts": [],
-  "note": "Lead the HQ to learn where the HA is; then strip and exit in clubs to endplay East if the CK does not drop."
+  "note": "Lead the HQ to learn where the HA is; then strip and exit in clubs to endplay East if the CK does not drop.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CK"
+     ]
+    },
+    "E": {
+     "has": [
+      "HA"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "57969dcb-6cca-4b96-a060-f9efd67423c7",
@@ -2239,7 +4150,34 @@
   "line": "N SA, S S2, N C4",
   "constraints": {},
   "testLayouts": [],
-  "note": "Win the SA, lead a club to the Q and duck the next club to East, keeping dummy's long clubs reachable."
+  "note": "Win the SA, lead a club to the Q and duck the next club to East, keeping dummy's long clubs reachable.",
+  "bookMakes": [
+   {
+    "W": {
+     "C": [
+      0,
+      0
+     ]
+    },
+    "E": {
+     "has": [
+      "SK",
+      "HJ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "C": [
+      1,
+      3
+     ],
+     "lacks": [
+      "CJ"
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "8a6b2839-b1ba-48c0-aca5-ceb435031b93",
@@ -2253,7 +4191,31 @@
   "line": "S HA, N HK, S HQ, N S2, S HT, N C4, S CJ, N CA",
   "constraints": {},
   "testLayouts": [],
-  "note": "Play for the HJ to drop in two rounds, then overtake the CJ to run the clubs."
+  "note": "Play for the HJ to drop in two rounds, then overtake the CJ to run the clubs.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "HJ"
+     ],
+     "H": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "HJ"
+     ],
+     "H": [
+      1,
+      2
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "65116d5a-8225-43db-8e7d-346a49b2048b",
@@ -2305,7 +4267,53 @@
    }
   },
   "testLayouts": [],
-  "note": "Set up dummy's diamonds by ruffing, needing trumps 2-2 or a singleton SQ."
+  "note": "Set up dummy's diamonds by ruffing, needing trumps 2-2 or a singleton SQ.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      2,
+      2
+     ],
+     "D": [
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      1,
+      1
+     ],
+     "has": [
+      "SQ"
+     ],
+     "D": [
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "E": {
+     "S": [
+      1,
+      1
+     ],
+     "has": [
+      "SQ"
+     ]
+    },
+    "W": {
+     "D": [
+      3,
+      4
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "72236fb4-df2e-471b-abf7-385ff149180c",
@@ -2332,7 +4340,41 @@
    }
   },
   "testLayouts": [],
-  "note": "Draw trumps ending in dummy, finesse diamonds, then lead a heart to the J, keeping a squeeze chance."
+  "note": "Draw trumps ending in dummy, finesse diamonds, then lead a heart to the J, keeping a squeeze chance.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "DK"
+     ],
+     "C": [
+      1,
+      13
+     ]
+    },
+    "W": {
+     "has": [
+      "HK"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "DK",
+      "HK"
+     ],
+     "H": [
+      4,
+      13
+     ],
+     "C": [
+      1,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "288fbb72-6361-489d-9b28-d7f3596eb5c3",
@@ -2346,7 +4388,84 @@
   "line": "S D4, N S3, S SK, S C5, N CA, N S4, S C6, S D6, N DK, N DQ, S H3, N CJ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Eliminate spades and diamonds, then lose the club to whoever must give a ruff and discard or lead into the hearts."
+  "note": "Eliminate spades and diamonds, then lose the club to whoever must give a ruff and discard or lead into the hearts.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      3,
+      3
+     ],
+     "D": [
+      3,
+      13
+     ]
+    },
+    "E": {
+     "has": [
+      "CQ"
+     ],
+     "C": [
+      0,
+      3
+     ],
+     "D": [
+      3,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      3,
+      3
+     ],
+     "C": [
+      1,
+      1
+     ],
+     "has": [
+      "CQ"
+     ],
+     "D": [
+      3,
+      13
+     ]
+    },
+    "E": {
+     "D": [
+      3,
+      13
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      4,
+      13
+     ],
+     "D": [
+      3,
+      13
+     ]
+    },
+    "E": {
+     "has": [
+      "HK"
+     ],
+     "C": [
+      0,
+      3
+     ],
+     "D": [
+      3,
+      13
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "a48a5c36-19bf-494d-a3b5-9df03eb8ca70",
@@ -2360,7 +4479,32 @@
   "line": "S HA, S CQ, N CA, N DQ, S D3, N D4, S D9, S C4, N CJ, N D5, S DJ",
   "constraints": {},
   "testLayouts": [],
-  "note": "Use the CA and then a club finesse as entries for two diamond finesses against East."
+  "note": "Use the CA and then a club finesse as entries for two diamond finesses against East.",
+  "bookMakes": [
+   {
+    "E": {
+     "has": [
+      "DK"
+     ]
+    },
+    "W": {
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "DK"
+     ],
+     "D": [
+      1,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "b27b774f-1733-41af-903f-c353ae3cf10e",
@@ -2374,7 +4518,55 @@
   "line": "S HA, N H5, S S5, N SA, N H6",
   "constraints": {},
   "testLayouts": [],
-  "note": "Test trumps; if East has all four, try to set up a heart trick before relying on the club finesse."
+  "note": "Test trumps; if East has all four, try to set up a heart trick before relying on the club finesse.",
+  "bookMakes": [
+   {
+    "W": {
+     "S": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      0,
+      0
+     ]
+    },
+    "E": {
+     "has": [
+      "CK"
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      0,
+      0
+     ],
+     "has": [
+      "HQ"
+     ]
+    }
+   },
+   {
+    "W": {
+     "S": [
+      0,
+      0
+     ]
+    },
+    "E": {
+     "H": [
+      0,
+      2
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "3c746b20-f61b-4dee-9636-d58412c5b88b",
@@ -2401,7 +4593,64 @@
    }
   },
   "testLayouts": [],
-  "note": "Lead a club toward the Q early, keeping dummy's trumps as entries for two spade finesses if the CK is wrong."
+  "note": "Lead a club toward the Q early, keeping dummy's trumps as entries for two spade finesses if the CK is wrong.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "CK"
+     ],
+     "S": [
+      2,
+      6
+     ],
+     "C": [
+      2,
+      5
+     ]
+    },
+    "E": {
+     "has": [
+      "SK"
+     ],
+     "S": [
+      2,
+      6
+     ],
+     "C": [
+      2,
+      5
+     ]
+    }
+   },
+   {
+    "E": {
+     "has": [
+      "CK",
+      "SK",
+      "SJ"
+     ],
+     "S": [
+      2,
+      6
+     ],
+     "C": [
+      2,
+      5
+     ]
+    },
+    "W": {
+     "S": [
+      2,
+      6
+     ],
+     "C": [
+      2,
+      5
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "2a7e8f41-541b-4f3f-9ed4-e00aa92c9c94",
@@ -2428,7 +4677,49 @@
    }
   },
   "testLayouts": [],
-  "note": "With the SK onside, ruff out spades and draw trumps; dummy's last spade squeezes East."
+  "note": "With the SK onside, ruff out spades and draw trumps; dummy's last spade squeezes East.",
+  "bookMakes": [
+   {
+    "W": {
+     "has": [
+      "SK"
+     ],
+     "S": [
+      5,
+      5
+     ],
+     "H": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "W": {
+     "has": [
+      "SK"
+     ],
+     "S": [
+      3,
+      3
+     ],
+     "H": [
+      2,
+      3
+     ]
+    },
+    "E": {
+     "S": [
+      4,
+      4
+     ],
+     "H": [
+      2,
+      3
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "6b458de3-cf01-4889-8a55-1934233540db",
@@ -2442,6 +4733,55 @@
   "line": "S CJ, N C6, S SQ, N S5, S D2, N DT",
   "constraints": {},
   "testLayouts": [],
-  "note": "Cash the black winners you can, then duck a diamond, keeping the heart and diamond guards for a later read."
+  "note": "Cash the black winners you can, then duck a diamond, keeping the heart and diamond guards for a later read.",
+  "bookMakes": [
+   {
+    "W": {
+     "D": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "W": {
+     "D": [
+      2,
+      2
+     ],
+     "has": [
+      "DQ",
+      "D9"
+     ]
+    }
+   },
+   {
+    "W": {
+     "D": [
+      2,
+      2
+     ],
+     "has": [
+      "DJ",
+      "D9"
+     ]
+    }
+   },
+   {
+    "W": {
+     "D": [
+      4,
+      4
+     ],
+     "has": [
+      "DQ",
+      "DJ"
+     ],
+     "lacks": [
+      "D9"
+     ]
+    }
+   }
+  ]
  }
 ]

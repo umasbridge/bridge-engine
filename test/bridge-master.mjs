@@ -13,7 +13,7 @@
 
 import { readFileSync } from 'node:fs';
 import { parseDeal, initPlay, applyCard, loadSolver, legalMoves, isComplete, sideOf, ddSuggest, ddCardScores } from '../index.js';
-import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath, fitsConstraints } from '../src/adaptive.js';
+import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath, fitsConstraints, inBookSet } from '../src/adaptive.js';
 const handStr = h => ['S', 'H', 'D', 'C'].map(s => s + h[s].join('')).join('');
 
 const dds = await loadSolver();
@@ -61,9 +61,12 @@ function bookChooser(ctx) {
     const scores = ddCardScores(dds, state, { level: state.contractLevel });
     const top = Math.max(...scores.values());
     const cands = [...scores.keys()].filter(k => scores.get(k) === top);
-    if (cands.length === 1 || ctx.spec.type !== 'guaranteed') return ddSuggest(dds, state);
+    if (cands.length === 1 || (ctx.spec.type !== 'guaranteed' && !ctx.spec.bookMakes)) return ddSuggest(dds, state);
+    // Guaranteed: over the fitting layouts where some card makes; with bookMakes,
+    // over those where the book's line makes (as the user is judged there).
     const fails = new Map(cands.map(k => [k, 0]));
-    for (const layout of fittingLayouts(ctx, state, { count: 30 })) {
+    for (const layout of fittingLayouts(ctx, state)) {
+      if (ctx.spec.bookMakes && !inBookSet(ctx, state, layout)) continue;
       const sc = ddCardScores(dds, { ...state, remaining: { ...state.remaining, ...layout } }, { level: state.contractLevel });
       if (![...sc.values()].some(v => v >= 0)) continue;
       for (const k of cands) if ((sc.get(k) ?? 0) < 0) fails.set(k, fails.get(k) + 1);
