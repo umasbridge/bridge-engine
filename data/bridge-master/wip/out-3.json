@@ -1,0 +1,253 @@
+[
+ {
+  "num": "1.3",
+  "alternatives": [
+   {
+    "name": "single club finesse of the queen",
+    "line": "S SJ, S D4, N DA, N C3, S CQ",
+    "failsOn": [
+     {
+      "W": "SAQ962H85D8732C76",
+      "E": "ST874HK73DT9CKJ52"
+     }
+    ],
+    "why": "East held KJxx of clubs: the queen won, but with dummy short of entries you could not repeat the finesse and had to give East the lead for a spade through your king; running the eight first and repeating the finesse makes three club tricks while only West can win a trick."
+   },
+   {
+    "name": "single club finesse of the queen (via the diamond king)",
+    "line": "S SJ, S D4, N DK, N C3, S CQ",
+    "failsOn": [
+     {
+      "W": "SAQ962H85D8732C76",
+      "E": "ST874HK73DT9CKJ52"
+     }
+    ],
+    "why": "East held KJxx of clubs: the queen won, but with dummy short of entries you could not repeat the finesse and had to give East the lead for a spade through your king; running the eight first and repeating the finesse makes three club tricks while only West can win a trick."
+   }
+  ],
+  "notes": "Single CQ finesse loses when East has KJxx (no entries to repeat). Heart plays already fail as dealt."
+ },
+ {
+  "num": "1.9",
+  "alternatives": [
+   {
+    "name": "spade ruffing finesse before testing clubs",
+    "line": "N DA, S D4, N SA, S S2, N SQ, S D5",
+    "failsOn": [
+     {
+      "W": "SK754H54DQJT63CQ6",
+      "E": "S9863H76D982C5432"
+     }
+    ],
+    "why": "West held the spade king, so the ruffing finesse lost, while the club queen was doubleton and would have fallen under the ace and king, which is why the book cashes the top clubs first."
+   },
+   {
+    "name": "spade ruffing finesse after drawing trumps, before testing clubs",
+    "line": "N DA, S D4, N H8, S HK, S HQ, N H9, S S2, N SA, N SQ, S D5",
+    "failsOn": [
+     {
+      "W": "SK754H54DQJT63CQ6",
+      "E": "S9863H76D982C5432"
+     }
+    ],
+    "why": "West held the spade king, so the ruffing finesse lost, while the club queen was doubleton and would have fallen under the ace and king, which is why the book cashes the top clubs first."
+   }
+  ],
+  "notes": "Ruffing finesse before cashing CA/CK punished with W SK and CQ doubleton. Club finesse and spade finesse already fail as dealt."
+ },
+ {
+  "num": "1.14",
+  "alternatives": [
+   {
+    "name": "heart finesse instead of the diamond endplay",
+    "line": "N S6, S SK, S S3, N SA, N H8, S HA, S H5, N HJ",
+    "failsOn": [
+     {
+      "W": "S42H7643D765CKQJ2",
+      "E": "S85HQ92DQT9CAT963"
+     }
+    ],
+    "why": "East held the heart queen, so the finesse lost; cashing the diamond king and ducking a diamond to the eight forces whoever wins to open hearts or give a ruff and discard, whatever the layout."
+   }
+  ],
+  "notes": "Heart finesse of the J punished with HQ onside East; the other heart finesse already fails as dealt; diamond variants never fail double dummy."
+ },
+ {
+  "num": "1.19",
+  "alternatives": [
+   {
+    "name": "cash the heart ace first",
+    "line": "N SA, S S2, N HA",
+    "failsOn": [
+     {
+      "W": "S65HQ532DKJ54CJ87",
+      "E": "SKJ843H4D9876CT96"
+     },
+     {
+      "W": "S65HQ32DKJ54CJ876",
+      "E": "SKJ843H54D9876CT9"
+     }
+    ],
+    "why": "West held the heart queen guarded and East five spades: after the ace and king the queen still won and East cashed his spades; leading to the king and running the ten guarantees four heart tricks without giving West the lead."
+   },
+   {
+    "name": "heart king then ace, playing for the drop",
+    "line": "N SA, S S2, N H6, S HK, S H*, N HA",
+    "failsOn": [
+     {
+      "W": "S65HQ32DKJ54CJ876",
+      "E": "SKJ843H54D9876CT9"
+     }
+    ],
+    "why": "West held the heart queen guarded and East five spades: rising with the ace left the queen to win and East cashed his spades; letting the ten run after the king guarantees four heart tricks without giving West the lead."
+   }
+  ],
+  "notes": "Cashing HA or K-then-A punished with West Qxx(x) and East five spades."
+ },
+ {
+  "num": "1.24",
+  "alternatives": [
+   {
+    "name": "clubs before hearts",
+    "line": "N DA, S ?, N C*",
+    "failsOn": [
+     {
+      "W": "S63H852DQJ53CAT74",
+      "E": "SA42HA9743DT86C85"
+     }
+    ],
+    "why": "The defenders won the club ace and drove out your diamond king while they still held both major aces, so their diamond trick was ready before dummy's clubs could take your loser; starting hearts at once sets up the third heart for a diamond discard in time."
+   }
+  ],
+  "notes": "Drawing trumps first already fails as dealt; clubs first punished."
+ },
+ {
+  "num": "1.29",
+  "alternatives": [],
+  "notes": "No alternatives: every wrong line (no diamond finesse, drawing trumps early, playing spades 3-3, finessing elsewhere) already fails as dealt (DK onside, spades 4-2)."
+ },
+ {
+  "num": "1.34",
+  "alternatives": [],
+  "notes": "No alternatives: leading the D9 first or wasting the C6 never fails double dummy where the double finesse works (the solver drops a singleton honour), and blocking the C6 outright already fails as dealt."
+ },
+ {
+  "num": "1.39",
+  "alternatives": [
+   {
+    "name": "spade from hand toward the queen",
+    "line": "N DJ, N H*, S HA, S S3",
+    "failsOn": [
+     {
+      "W": "SJ9HQ8763DQ2CT972",
+      "E": "SA62H4DA543CQ8653"
+     }
+    ],
+    "why": "Leading trumps from your hand let the defence arrange to win the ace and give West his diamond ruff while keeping a second trump trick; a low spade from dummy holds the losses to the ace and one ruff."
+   }
+  ],
+  "notes": "Spade from hand toward the queen punished; SK from hand already fails as dealt. Leading the SQ from dummy is not punished (only far-off layouts beat it)."
+ },
+ {
+  "num": "1.44",
+  "alternatives": [],
+  "notes": "No alternatives: SK/SQ from hand or a low spade toward the honours already fail as dealt, or never fail double dummy in a J9x-with-East layout."
+ },
+ {
+  "num": "1.50",
+  "alternatives": [],
+  "notes": "No alternatives: the wrong-way diamond finesse and playing for the drop already fail as dealt (DQ with West, singleton with East); DJ without the DK never fails double dummy."
+ },
+ {
+  "num": "3.7",
+  "alternatives": [
+   {
+    "name": "cash the diamond king before using the spade entry",
+    "line": "N HJ, S C9, N D7, S DA, S DK",
+    "failsOn": [
+     {
+      "W": "STHKQ87DJ86432C85",
+      "E": "SJ32H6542D5CAQ432"
+     }
+    ],
+    "why": "East had a singleton diamond and ruffed the king; crossing to the spade king to discard the diamond nine on the heart nine avoids giving him that ruff."
+   }
+  ],
+  "notes": "Cashing the DK before crossing to the SK punished (East ruffs). Drawing trumps, ruffing the D9, discarding a diamond on the HJ already fail as dealt."
+ },
+ {
+  "num": "3.13",
+  "alternatives": [],
+  "notes": "No alternatives: leading the DQ or finessing the 10/9 already fails as dealt (East KJx); other orders never fail double dummy."
+ },
+ {
+  "num": "3.18",
+  "alternatives": [
+   {
+    "name": "repeat the club finesse with the queen",
+    "line": "N CQ",
+    "failsOn": [
+     {
+      "W": "SJ9762HKT8DJ85C73",
+      "E": "ST843HJ93DKT9CK95"
+     }
+    ],
+    "why": "East had ducked with the club king, so the second finesse lost and you still held the spade king, cutting you off from dummy's clubs; the ace and then the queen, discarding the spade king, keeps the spade queen as the entry."
+   }
+  ],
+  "notes": "Repeating the club finesse with the Q punished (East ducked with Kxx). Not unblocking the SK already fails as dealt."
+ },
+ {
+  "num": "3.24",
+  "alternatives": [
+   {
+    "name": "club finesse that loses to East",
+    "line": "S C3, N CJ",
+    "failsOn": [
+     {
+      "W": "SAK92HJ987DJ87C65",
+      "E": "ST84HT6DK9543CQ72"
+     }
+    ],
+    "why": "East held the club queen and, once in, led a spade through your jack; leading the jack from dummy can only lose to West, who cannot attack spades from his side."
+   },
+   {
+    "name": "club finesse that loses to East (ten)",
+    "line": "S C3, N CT",
+    "failsOn": [
+     {
+      "W": "SAK92HJ987DJ87C65",
+      "E": "ST84HT6DK9543CQ72"
+     }
+    ],
+    "why": "East held the club queen and, once in, led a spade through your jack; leading the jack from dummy can only lose to West, who cannot attack spades from his side."
+   }
+  ],
+  "notes": "Club finesse that can lose to East punished. The diamond finesse before testing hearts already fails as dealt."
+ },
+ {
+  "num": "4.4",
+  "alternatives": [],
+  "notes": "No alternatives: trumps first, the DK from hand or spade plays already fail as dealt, or never fail double dummy."
+ },
+ {
+  "num": "4.9",
+  "alternatives": [],
+  "notes": "No alternatives: winning the first diamond and drawing a third trump already fail as dealt; spade orders never fail double dummy."
+ },
+ {
+  "num": "4.14",
+  "alternatives": [],
+  "notes": "No alternatives (guaranteed): wrong crossruff orders already fail as dealt; none found that make as dealt and fail elsewhere."
+ },
+ {
+  "num": "4.19",
+  "alternatives": [],
+  "notes": "No alternatives: the heart finesse (the named wrong line) already fails as dealt with the HK with West; where it wins, the book also makes."
+ },
+ {
+  "num": "4.24",
+  "alternatives": [],
+  "notes": "No alternatives: winning the club in dummy, refusing the spade finesse or the four-heart line already fail as dealt; later variants never fail double dummy."
+ }
+]

@@ -1,26 +1,23 @@
 // Bridge Master specs: checks each problem's adaptive-deal spec.
 //   1. The book line, played against the book's defence (bridgeMasterDefend) with the adaptive
 //      deal on, makes and never moves the cards.
-//   2. Each alternative to a book card (at the book's decisions) is reported as
-//      punished (the deal turns against it) or not. Declarer then plays double
-//      dummy, so a punished alternative must fail even against perfect play.
+//   2. Each recorded alternative (spec.alternatives: a wrong line the solution names): played
+//      from the start (pattern cards: '?' the solver's best, 'H*' the best heart), the
+//      defenders as in the app; at its last card the cards must move. Each failsOn layout must
+//      fit the constraints and the play so far, the alternative's card must fail there double
+//      dummy, and the book's line (from the start) must make there: its bookLine (the
+//      solution's branch for that layout), else spec.line.
 //
-// 3. With bookMakes (where the book's line makes): info on set layouts where a
-//    book card fails double dummy (the engine skips those).
-//
-// BM_FILE=<path> (default data/bridge-master/kantar-tybp.json), BM_FILTER=<num>,
-// BM_DEVIATIONS=0 skips part 2, BM_VERBOSE=1.
+// BM_FILE=<path> (default data/bridge-master/kantar-tybp.json), BM_FILTER=<num>.
 
 import { readFileSync } from 'node:fs';
 import { parseDeal, initPlay, applyCard, loadSolver, legalMoves, isComplete, sideOf, ddSuggest, ddCardScores } from '../index.js';
-import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath, fitsConstraints, inBookSet } from '../src/adaptive.js';
-const handStr = h => ['S', 'H', 'D', 'C'].map(s => s + h[s].join('')).join('');
+import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, bookCard, bookPath, fitsConstraints, layoutFromHands, bookLineMakes, parseHand } from '../src/adaptive.js';
 
 const dds = await loadSolver();
 const file = process.env.BM_FILE || new URL('../data/bridge-master/kantar-tybp.json', import.meta.url);
 const specs = JSON.parse(readFileSync(file));
 const LHO = { N: 'E', E: 'S', S: 'W', W: 'N' };
-const verbose = !!process.env.BM_VERBOSE;
 
 function setup(spec) {
   const state = initPlay({ hands: parseDeal(spec.md).hands, leader: LHO[spec.declarer], trump: spec.trump,
@@ -35,157 +32,84 @@ function setup(spec) {
 
 const declTricks = state => sideOf(state.declarer) === 'NS' ? state.nsTricks : state.ewTricks;
 
-// Plays to the end. Declarer: `choose` (book line, else double dummy);
-// defenders: double dummy. Returns { made, swapped, trick }.
-function playOut(spec, state, ctx, choose) {
-  let swapAt = null;
+// The book line: the book's card on its path, then the solver's.
+function playBook(spec) {
+  const state = setup(spec), ctx = createBridgeMaster(spec, state);
+  let moved = null;
   while (!isComplete(state)) {
     let card;
     if (sideOf(state.turn) === sideOf(state.declarer)) {
-      card = choose(state);
-      const r = bridgeMasterStep(dds, ctx, state, card);
-      if (r.swapped && swapAt === null) swapAt = state.tricks.length + 1;
+      card = bookCard(dds, ctx, state) || ddSuggest(dds, state);
+      if (bridgeMasterStep(dds, ctx, state, card).swapped && moved === null) moved = state.tricks.length + 1;
     } else card = bridgeMasterDefend(dds, ctx, state);
     applyCard(state, card);
   }
-  return { made: declTricks(state) >= spec.level + 6, swapAt, tricks: declTricks(state) };
+  return { made: declTricks(state) >= spec.level + 6, tricks: declTricks(state), moved, ctx };
 }
 
-// Declarer: the book's card while on the book's path; after it, like a
-// careful player, the double-dummy best card that fails in the fewest fitting
-// layouts (where some card still makes).
-function bookChooser(ctx) {
-  return state => {
-    const book = bookCard(dds, ctx, state);
-    if (book) return book;
-    const scores = ddCardScores(dds, state, { level: state.contractLevel });
-    const top = Math.max(...scores.values());
-    const cands = [...scores.keys()].filter(k => scores.get(k) === top);
-    if (cands.length === 1 || (ctx.spec.type !== 'guaranteed' && !ctx.spec.bookMakes)) return ddSuggest(dds, state);
-    // Guaranteed: over the fitting layouts where some card makes; with bookMakes,
-    // over those where the book's line makes (as the user is judged there).
-    const fails = new Map(cands.map(k => [k, 0]));
-    for (const layout of fittingLayouts(ctx, state)) {
-      if (ctx.spec.bookMakes && !inBookSet(ctx, state, layout)) continue;
-      const sc = ddCardScores(dds, { ...state, remaining: { ...state.remaining, ...layout } }, { level: state.contractLevel });
-      if (![...sc.values()].some(v => v >= 0)) continue;
-      for (const k of cands) if ((sc.get(k) ?? 0) < 0) fails.set(k, fails.get(k) + 1);
-    }
-    const k = cands.sort((x, y) => fails.get(x) - fails.get(y))[0];
-    return { suit: k[0], rank: k[1] };
-  };
+// Plays an alternative's pattern up to its last card. Returns { state, ctx, card } at the
+// last card (not yet played), or { error }.
+function playAlternative(spec, alt) {
+  const state = setup(spec), ctx = createBridgeMaster(spec, state);
+  const pat = alt.line.split(',').map(x => x.trim()).filter(Boolean);
+  for (let i = 0; i < pat.length;) {
+    if (isComplete(state)) return { error: 'deal over before the pattern ends' };
+    if (sideOf(state.turn) !== sideOf(state.declarer)) { applyCard(state, bridgeMasterDefend(dds, ctx, state)); continue; }
+    const [seat, c] = pat[i].split(/\s+/);
+    if (seat !== state.turn) return { error: `item ${i + 1} (${pat[i]}): ${state.turn} is to play` };
+    const legal = legalMoves(state, state.turn).filter(m => c === '?' || (m.suit === c[0] && (c[1] === '*' || m.rank === c.slice(1).replace('10', 'T'))));
+    if (!legal.length) return { error: `item ${i + 1} (${pat[i]}) not playable` };
+    const sc = ddCardScores(dds, state, { level: spec.level });
+    const card = legal.sort((x, y) => (sc.get(y.suit + y.rank) ?? -99) - (sc.get(x.suit + x.rank) ?? -99))[0];
+    if (++i === pat.length) return { state, ctx, card };
+    if (bridgeMasterStep(dds, ctx, state, card).swapped) return { error: `moved early at item ${i}` };
+    applyCard(state, card);
+  }
 }
 
 let bad = 0;
 for (const spec of specs) {
   if (spec.type === 'skip') continue;
   if (process.env.BM_FILTER && spec.num !== process.env.BM_FILTER) continue;
-  const t0 = Date.now();
-  {
-    const startCards = new Set(parseLine(spec.start).map(c => c.seat + c.suit + c.rank));
-    const dup = parseLine(spec.line).filter(c => startCards.has(c.seat + c.suit + c.rank));
-    if (dup.length) console.log(`WARN ${spec.num} line cards already played in start: ${dup.map(c => c.seat + ' ' + c.suit + c.rank).join(', ')}`);
-  }
-  // 1. The book line.
-  let state = setup(spec), ctx = createBridgeMaster(spec, state);
-  const book = playOut(spec, state, ctx, bookChooser(ctx));
-  const bookOk = book.made && book.swapAt === null;
-  const onPath = new Set(bookPath(dds, ctx).map(c => c.seat + c.suit + c.rank));
+  const book = playBook(spec);
+  const onPath = new Set(bookPath(dds, book.ctx).map(c => c.seat + c.suit + c.rank));
   const missing = parseLine(spec.line).filter(c => !onPath.has(c.seat + c.suit + c.rank));
-  if (missing.length) console.log(`SHORT ${spec.num} line cards never played on the book path: ${missing.map(c => c.seat + c.suit + c.rank).join(" ")}`);
-  if (!bookOk) bad++;
-  console.log(`${bookOk ? 'ok  ' : 'BAD '} ${spec.num} [${spec.type}] book line ${book.made ? 'makes' : 'FAILS'} (${book.tricks})`
-    + (book.swapAt ? `, deal moved at trick ${book.swapAt}` : ''));
-  // Guaranteed: each book card must make in every fitting layout where some
-  // card makes (else the line isn't sure, or a constraint is missing).
-  if (spec.type === 'guaranteed') {
-    const st = setup(spec), cx = createBridgeMaster(spec, st);
-    const gaps = [];
-    while (!isComplete(st)) {
-      let card;
-      if (sideOf(st.turn) === sideOf(st.declarer)) {
-        card = bookCard(dds, cx, st);
-        if (!card) break; // the book's path ends
-        let n = 0;
-        for (const layout of fittingLayouts(cx, st)) {
-          const w = { ...st, remaining: { ...st.remaining, ...layout } };
-          const sc = ddCardScores(dds, w, { level: spec.level });
-          if ((sc.get(card.suit + card.rank) ?? 0) < 0 && [...sc.values()].some(v => v >= 0)) n++;
-        }
-        if (n) gaps.push(`${st.turn}${card.suit}${card.rank}@${st.tricks.length + 1}:${n}`);
-      } else card = bridgeMasterDefend(dds, cx, st);
-      applyCard(st, card);
+  if (missing.length) console.log(`SHORT ${spec.num} line cards never played on the book path: ${missing.map(c => c.seat + c.suit + c.rank).join(' ')}`);
+  const bookOk = book.made && book.moved === null;
+  const problems = [];
+  const alts = spec.alternatives || [];
+  for (const [n, alt] of alts.entries()) {
+    const tag = `alt ${n + 1} (${alt.name})`;
+    const r = playAlternative(spec, alt);
+    if (r.error) { problems.push(`${tag}: ${r.error}`); continue; }
+    const key = r.card.suit + r.card.rank;
+    const asDealt = ddCardScores(dds, r.state, { level: spec.level }).get(key) ?? 0;
+    const fine = [];
+    for (const [k, hands] of (alt.failsOn || []).entries()) {
+      const why = [];
+      for (const seat of r.ctx.defenders)
+        if (!fitsConstraints(parseHand(hands[seat] || ''), spec.constraints?.[seat])) why.push(`${seat} breaks the constraints`);
+      const layout = layoutFromHands(r.ctx, r.state, hands);
+      if (!layout) why.push('doesn\'t fit the cards / the play so far');
+      else {
+        const w = { ...r.state, remaining: { ...r.state.remaining, ...layout } };
+        if (!((ddCardScores(dds, w, { level: spec.level }).get(key) ?? 0) < 0)) why.push(`${key} makes there`);
+        const atStart = layoutFromHands(r.ctx, r.ctx.start, hands);
+        // The book's play on this layout (the solution's branch for it), else spec.line.
+        const bctx = { ...r.ctx, line: hands.bookLine ? parseLine(hands.bookLine) : r.ctx.line };
+        if (!bookLineMakes(dds, bctx, { at: r.ctx.start }, r.ctx.start, atStart)) why.push('book line fails there');
+      }
+      if (why.length) problems.push(`${tag} layout ${k + 1}: ${why.join(', ')}`); else fine.push(k + 1);
     }
-    if (gaps.length) console.log(`GAP  ${spec.num} book card fails in fitting layouts where another card makes: ${gaps.join(' ')}`);
+    const step = bridgeMasterStep(dds, r.ctx, r.state, r.card);
+    const info = asDealt < 0 ? `${key} fails as dealt (no move needed)` : step.swapped ? `moves at ${key}` : `NO MOVE at ${key}`;
+    if (asDealt >= 0 && !step.swapped) problems.push(`${tag}: no move`);
+    console.log(`      ${tag}: ${info}; layouts ok ${fine.join(',') || 'none'}`);
   }
-  // bookMakes: the book deal (when the line makes there) lies in the set, and in
-  // fitting layouts inside the set every book card on the path makes double
-  // dummy (else the set is too wide, or the line is wrong).
-  if (spec.bookMakes) {
-    const st = setup(spec), cx = createBridgeMaster(spec, st);
-    const out = [];
-    const inSet = (state, layout) => {
-      const orig = {};
-      for (const seat of cx.defenders) { orig[seat] = {}; for (const su of ['S', 'H', 'D', 'C']) orig[seat][su] = [...state.originalRemaining[seat][su]].filter(r => !state.remaining[seat][su].includes(r)).concat(layout[seat][su]); }
-      return spec.bookMakes.some(alt => cx.defenders.every(seat => fitsConstraints(orig[seat], alt[seat])));
-    };
-    if (book.made && !inSet(st, { [cx.defenders[0]]: st.remaining[cx.defenders[0]], [cx.defenders[1]]: st.remaining[cx.defenders[1]] })) out.push('book deal not in the set');
-    let n = 0, total = 0;
-    while (!isComplete(st)) {
-      let card;
-      if (sideOf(st.turn) === sideOf(st.declarer)) {
-        card = bookCard(dds, cx, st);
-        if (!card) break;
-        const bad = [];
-        for (const layout of fittingLayouts(cx, st)) {
-          if (!inSet(st, layout)) continue;
-          total++;
-          const sc = ddCardScores(dds, { ...st, remaining: { ...st.remaining, ...layout } }, { level: spec.level });
-          if ((sc.get(card.suit + card.rank) ?? 0) < 0) { n++; bad.push(layout); }
-        }
-        if (bad.length) out.push(`${st.turn}${card.suit}${card.rank}@${st.tricks.length + 1} fails in ${bad.length}, e.g. W ${handStr(bad[0][cx.defenders.includes('W') ? 'W' : 'N'])}`);
-      } else card = bridgeMasterDefend(dds, cx, st);
-      applyCard(st, card);
-    }
-    // Info: the engine skips such layouts (the book's own card fails there), so
-    // these show where the solution's conditions are wider than double dummy.
-    console.log(`set  ${spec.num} bookMakes: ${out.length ? 'book card fails double dummy (skipped) in: ' + out.join('; ') : 'book cards make in all ' + total + ' set layouts checked'}`);
-  }
-  if (process.env.BM_DEVIATIONS === '0') continue;
-
-  // 2. Alternatives at each book decision (the declarer-side cards on the book's path).
-  const out = [];
-  const path = bookPath(dds, createBridgeMaster(spec, setup(spec)));
-  for (let j = 0; j < path.length; j++) {
-    if (sideOf(path[j].seat) !== sideOf(spec.declarer)) continue;
-    state = setup(spec);
-    for (const c of path.slice(0, j)) applyCard(state, c);
-    const scores = ddCardScores(dds, state, { level: spec.level });
-    const book = path[j], bookKey = book.suit + book.rank;
-    const seen = new Set();
-    for (const alt of legalMoves(state, state.turn)) {
-      const key = alt.suit + alt.rank;
-      if (key === bookKey) continue;
-      // Skip cards touching the book card (same suit, no gap in the remaining cards).
-      if (alt.suit === book.suit && equalCards(state, alt, book)) continue;
-      const group = alt.suit + ':' + scores.get(key);
-      if (seen.has(group)) continue;
-      seen.add(group);
-      const s2 = structuredClone(state), c2 = createBridgeMaster(spec, setup(spec));
-      const r = playOut(spec, s2, c2, st => st.playHistory.length === state.playHistory.length ? alt : ddSuggest(dds, st));
-      out.push(`${book.seat}${key}${r.made ? '+' : '-'}`);
-    }
-  }
-  console.log(`      deviations (- punished, + survives): ${out.join(' ')}  [${((Date.now() - t0) / 1000).toFixed(1)}s]`);
-}
-
-function equalCards(state, a, b) {
-  const RV = { A: 14, K: 13, Q: 12, J: 11, T: 10, 9: 9, 8: 8, 7: 7, 6: 6, 5: 5, 4: 4, 3: 3, 2: 2 };
-  const lo = Math.min(RV[a.rank], RV[b.rank]), hi = Math.max(RV[a.rank], RV[b.rank]);
-  const mine = state.remaining[state.turn][a.suit].map(r => RV[r]);
-  // Every outstanding card between them is in this hand.
-  const all = ['N', 'E', 'S', 'W'].flatMap(s => state.remaining[s][a.suit].map(r => ({ s, v: RV[r] })));
-  return all.filter(x => x.v > lo && x.v < hi).every(x => x.s === state.turn) && mine.includes(lo) && mine.includes(hi);
+  if (!bookOk || problems.length) bad++;
+  console.log(`${bookOk && !problems.length ? 'ok  ' : 'BAD '} ${spec.num} [${spec.type}] book line ${book.made ? 'makes' : 'FAILS'} (${book.tricks})`
+    + (book.moved ? `, deal moved at trick ${book.moved}` : '') + `, ${alts.length} alternative(s)`
+    + (problems.length ? '\n      ' + problems.join('\n      ') : ''));
 }
 
 if (bad) { console.log(`\n${bad} spec(s) bad`); process.exit(1); }

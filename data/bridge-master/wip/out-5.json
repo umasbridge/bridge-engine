@@ -1,0 +1,190 @@
+[
+ {
+  "num": "1.6",
+  "alternatives": [
+   {
+    "name": "clubs before the hearts",
+    "line": "S DK, N ?, S SA, N ?, S S*, N SK, N C*",
+    "failsOn": [
+     {
+      "W": "SQJ5HK73DQJ63CQT9",
+      "E": "S43H986542DA2C874"
+     }
+    ],
+    "why": "Playing on clubs spent dummy's CA, the entry needed later to cash the heart winners; the book ran the HA and HQ first, letting West's HK win while the CA still waited to reach the HJ and HT for the club losers."
+   }
+  ],
+  "notes": "Other tempting lines (club finesse, ruffing instead of discarding) fail on the deal as it stands or never fail where the book makes."
+ },
+ {
+  "num": "1.11",
+  "alternatives": [],
+  "notes": "The wrong lines (crossruff without the club finesse, cashing the CA, drawing trumps) all fail on the deal as dealt; no move needed."
+ },
+ {
+  "num": "1.16",
+  "alternatives": [
+   {
+    "name": "cash the club king at once",
+    "line": "N C*, S CK",
+    "failsOn": [
+     {
+      "W": "SJ76HT87543DKJ9CQ",
+      "E": "S9854HJ962DT7CJ54"
+     }
+    ],
+    "why": "With East holding four spades and the DK wrong, the twelfth trick had to come from an endplay; cashing the CK at once spoiled the timing, while the book stripped the hearts, ruffed in dummy and led a low club so that the defender in with the club jack had to lead into a tenace or give a ruff and discard."
+   }
+  ],
+  "notes": "The finesse of the DQ fails as dealt."
+ },
+ {
+  "num": "1.21",
+  "alternatives": [],
+  "notes": "Playing the DJ/DT or refusing the heart finesse fails on the deal as dealt; no move needed."
+ },
+ {
+  "num": "1.26",
+  "alternatives": [
+   {
+    "name": "heart finesse before testing clubs",
+    "line": "N SA, S ?, N H*, S ?, S H3, N HT",
+    "failsOn": [
+     {
+      "W": "SQ832H9742DJ98CQ5",
+      "E": "SK76HJ65DQT32C986",
+      "bookLine": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3, N HA"
+     }
+    ],
+    "why": "The queen of clubs was doubleton: cashing the ace and king first would have made the heart finesse unnecessary."
+   },
+   {
+    "name": "heart finesse after one round of trumps",
+    "line": "N SA, S ?, N C7, S CA, S HQ, N ?, S H3, N HT",
+    "failsOn": [
+     {
+      "W": "SQ832H9742DJ98CQ5",
+      "E": "SK76HJ65DQT32C986",
+      "bookLine": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3, N HA"
+     }
+    ],
+    "why": "The queen of clubs was doubleton: a second round of trumps would have dropped it and made the heart finesse unnecessary."
+   }
+  ],
+  "notes": "Kept the worked example; added the same idea after one round of trumps."
+ },
+ {
+  "num": "1.31",
+  "alternatives": [],
+  "notes": "Playing trumps early (before stripping the spades) fails on the deal as dealt (West ruffs with the HJ); no move needed."
+ },
+ {
+  "num": "1.36",
+  "alternatives": [],
+  "notes": "The club finesse of the queen, CA-CQ and the spade play all fail on the deal as dealt; no move needed."
+ },
+ {
+  "num": "1.41",
+  "alternatives": [],
+  "notes": "The 4-1 trump branch can't be reached after the trumps have been seen, and drawing a second trump instead of ruffing never fails where the book makes; the other wrong lines fail as dealt."
+ },
+ {
+  "num": "1.46",
+  "alternatives": [
+   {
+    "name": "club queen from hand instead of the ace",
+    "line": "N H6, S HA, S CQ",
+    "failsOn": [
+     {
+      "W": "SKJ76HJT93D2CT876",
+      "E": "S32H87542DT9875CK"
+     }
+    ],
+    "why": "East's king of clubs was singleton: leading the queen let it win and West's T87 still held a club trick, so two clubs were lost; the book's CA first dropped the king."
+   }
+  ],
+  "notes": "Low club to the nine at once and CA-CQ when the ten falls fail as dealt."
+ },
+ {
+  "num": "3.2",
+  "alternatives": [],
+  "notes": "Knocking out the DA at once fails as dealt; playing on clubs first never fails where the book's squeeze works."
+ },
+ {
+  "num": "3.9",
+  "alternatives": [],
+  "notes": "Ducking a diamond completely fails as dealt; clubs first and other diamond orders never fail where the book makes."
+ },
+ {
+  "num": "3.15",
+  "alternatives": [],
+  "notes": "Drawing trumps and ruffing without unblocking the CA both fail as dealt; no move needed."
+ },
+ {
+  "num": "3.20",
+  "alternatives": [],
+  "notes": "Any trump or heart lead instead of the diamond fails as dealt (the club ruff / promotion); no move needed."
+ },
+ {
+  "num": "4.1",
+  "alternatives": [
+   {
+    "name": "finesse the nine without cashing the king",
+    "line": "N D8, S HT, S H7, N H9",
+    "failsOn": [
+     {
+      "W": "SQT3H432D763CJT52",
+      "E": "SKJ86HJ8DQT952C87"
+     }
+    ],
+    "why": "East's jack of trumps was doubleton: cashing the HK first dropped it, while the immediate finesse of the nine lost to it."
+   }
+  ],
+  "notes": "Playing for the drop after East shows out fails as dealt."
+ },
+ {
+  "num": "4.6",
+  "alternatives": [],
+  "notes": "Cashing the CA fails as dealt; no move needed."
+ },
+ {
+  "num": "4.11",
+  "alternatives": [],
+  "notes": "Leading diamonds, cashing all the spades or exiting differently fail as dealt; no move needed."
+ },
+ {
+  "num": "4.16",
+  "alternatives": [],
+  "notes": "Not overtaking the CJ and other orders fail as dealt; no move needed."
+ },
+ {
+  "num": "4.21",
+  "alternatives": [
+   {
+    "name": "club finesse first",
+    "line": "S HA, S C4, N CJ",
+    "failsOn": [
+     {
+      "W": "ST932HQT843D82C32",
+      "E": "SQ54HK97DK76CK876",
+      "bookLine": "S HA, S CQ, N CA, N DQ"
+     }
+    ],
+    "why": "East held the CK and cleared the hearts; the book used the CA as the entry for the diamond finesses, and with diamonds 2-3 the king fell under the ace without needing the club finesse."
+   },
+   {
+    "name": "run the club queen",
+    "line": "S HA, S CQ, N C9",
+    "failsOn": [
+     {
+      "W": "ST932HQT843D82C32",
+      "E": "SQ54HK97DK76CK876",
+      "bookLine": "S HA, S CQ, N CA, N DQ"
+     }
+    ],
+    "why": "East held the CK and cleared the hearts; the book overtook with the CA to take the diamond finesses, and with diamonds 2-3 the king fell under the ace without needing the club finesse."
+   }
+  ],
+  "notes": "Diamond ace instead of the second finesse fails as dealt; the heart hold-up only fails on far-fetched layouts."
+ }
+]

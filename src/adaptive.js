@@ -6,24 +6,19 @@
 //                              fits the constraints (where any line can).
 //                'percentage'  the book line is the best-odds line: if it fails
 //                              on the book deal, so be it.
-//                A declarer card that differs from the book's (or, off the book's
-//                line, any card until the line's cards are all played) is wrong
-//                when a fitting layout beats it in which the book's line, played
-//                from where the user left it, makes. Guaranteed problems past the
-//                book's line: a layout where the card fails but some card makes.
 //   line         the book's declarer-side cards in order: 'S D5, N DA, S H2, …'
 //   constraints  what the auction, lead and solution show about the defenders'
 //                original hands: { W: { hcp: [min, max], S: [min, max], …,
 //                has: ['SK'], lacks: ['HA'], not: [{ S: [5, 13], H: [4, 5] }] },
 //                E: { … } }; `not` lists hands the auction rules out. A moved
 //                layout always fits them.
-//   testLayouts  layouts the solution discusses (the ones that beat the wrong
-//                lines), as the defenders' original hands: [{ W: 'SKQ..H..', E: … }]
+//   alternatives the wrong lines the solution names, each with layouts that
+//                beat it (where the book's line makes): see bridgeMasterStep.
 //
-// Before each declarer-side card, bridgeMasterStep() looks at layouts that fit
-// the constraints and every card played so far. When the card is wrong it moves
-// the defenders' unplayed cards to the fitting layout nearest the current one
-// in which the card fails double dummy; the defenders then play double dummy.
+// Before each declarer-side card, bridgeMasterStep() checks whether the play is
+// one of those lines; if so, and the card still makes as dealt, the defenders'
+// unplayed cards move to a recorded layout that beats it. The defenders then
+// play double dummy.
 
 import { SUITS, RANK_VAL, sideOf, partnerOf, legalMoves, cardsInHand, cloneState, applyCard, isComplete } from './game.js';
 import { ddCardScores, ddSuggest } from './dd.js';
@@ -270,91 +265,93 @@ function bookCard(dds, ctx, state) {
   return sideOf(state.turn) === sideOf(state.declarer) ? nextOnPath(dds, ctx, state) : null;
 }
 
-// Call before applying a declarer-side card. When the card is wrong, moves the
-// defenders' unplayed cards (state.remaining / originalRemaining) to a fitting
-// layout where it fails. Returns { swapped, reason }.
-function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
+// Call before applying a declarer-side card. Only lines the solution names
+// move the cards: spec.alternatives, each { name, line, failsOn, why } with
+//   line     the alternative's declarer-side cards from the start, in order
+//            ('N SA, S ?, N H*': '?' any card, 'H*' any heart); it is matched
+//            when the cards played so far plus this one are exactly that
+//            sequence, so the move comes at its last card
+//   failsOn  layouts (the defenders' original hands, { W: 'S…H…D…C…', E: … })
+//            where this line fails and the book's line makes, fitting the
+//            auction (test/bridge-master.mjs checks all three)
+// When the card matches and still makes on the deal as it stands, the
+// defenders' unplayed cards move to the first failsOn layout that fits the
+// play so far and in which the card fails double dummy. A card that already
+// fails as dealt moves nothing. Returns { swapped, reason }.
+function bridgeMasterStep(dds, ctx, state, card) {
   if (ctx.off || ctx.swapped || sideOf(state.turn) !== sideOf(state.declarer)) return { swapped: false };
-  const layouts = fittingLayouts(ctx, state, opts);
+  const seq = [...(state.playHistory || []).slice(ctx.start.playHistory.length), { seat: state.turn, ...card }]
+    .filter(p => sideOf(p.seat) === sideOf(state.declarer));
+  const alts = (ctx.spec.alternatives || []).filter(alt => matchesLine(alt.line, seq));
+  if (!alts.length) return { swapped: false };
   const key = card.suit + card.rank;
   const contract = { level: state.contractLevel };
-  const book = bookCard(dds, ctx, state);
-  const bookKey = book && book.suit + book.rank;
-  if (bookKey === key) return { swapped: false, layouts: layouts.length };
-  // The point the book's line is judged from: here while on the book's path;
-  // off it, where the user left it (deviation). Percentage problems with
-  // neither (the path or the line is over) are not judged.
-  const dev = book ? { at: cloneState(state), bookKey } : deviation(dds, ctx, state);
-  // A spec that says where the book's line makes (bookMakes) is judged at every
-  // card: the card is wrong when it fails in a fitting layout where the book's
-  // line makes.
-  const bookSet = ctx.spec.bookMakes;
-  if (ctx.spec.type === 'percentage' && !dev && !bookSet) return { swapped: false, layouts: layouts.length };
-
-  // The nearest layout (fewest cards moved; the current deal first) where the
-  // card fails double dummy and the book's line, played from that point, still
-  // makes: the wrong line fails, the right one would not have (bookLineMakes;
-  // at most 12 play-outs, after the cheap check that the book's card makes).
-  // Guaranteed problems past the book's line: where some card still makes.
-  // Layouts where every line fails (a 5-0 trump break the book ignores) prove
-  // nothing.
-  const [a] = ctx.defenders;
-  layouts.sort((x, y) => distance(state, x, a) - distance(state, y, a));
-  let chosen = null, failing = 0, tries = 0;
-  // Past the book's line the book has no card here: a card is judged only when
-  // some card makes in every set layout that fits the play so far (what the
-  // book's line, followed to here, can still do). With no such card the book is
-  // silent on this decision (1.38: a diamond guess the solution never
-  // mentions), and nothing moves.
-  if (bookSet && !book) {
-    const inSet = layouts.filter(l => inBookSet(ctx, state, l));
-    const all = new Map(), fails = [];
-    for (const layout of inSet) {
-      const scores = ddCardScores(dds, withLayout(state, layout), contract);
-      for (const [k, v] of scores) if (v >= 0) all.set(k, (all.get(k) || 0) + 1);
-      if ((scores.get(key) ?? 0) < 0) fails.push(layout);
-    }
-    // Having left the book's line before its end (dev) the user made the guess
-    // himself (1.22: SA at trick 4, then neither heart is safe): judged anyway.
-    const sure = [...all].some(([, n]) => n === inSet.length);
-    if ((sure || dev) && fails.length) { chosen = fails[0]; failing = fails.length; }
-  } else for (const layout of layouts) {
-    if (bookSet && !inBookSet(ctx, state, layout)) continue;
-    const scores = ddCardScores(dds, withLayout(state, layout), contract);
-    if (!((scores.get(key) ?? 0) < 0)) continue;
-    // Inside the set, a layout where the book's own card fails double dummy is
-    // one the solution takes for granted won't happen (a 4-0 trump break, an
-    // early ruff): skipped, so the set can be written as the solution states it.
-    if (bookSet) { if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue; }
-    else if (dev) {
-      if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue;
-      if (tries++ >= 12) break;
-      if (!bookLineMakes(dds, ctx, dev, state, layout)) continue;
-    } else if (![...scores.values()].some(v => v >= 0)) continue;
-    failing++;
-    chosen = layout;
-    break;
-  }
-  const result = { swapped: false, layouts: layouts.length, failing };
-  if (!chosen) return result;
-  const current = ddCardScores(dds, state, contract).get(key) ?? 0;
-  if (current < 0) {
+  const dev = deviation(dds, ctx, state) || (() => { const b = bookCard(dds, ctx, state); return b && { at: state, bookKey: b.suit + b.rank }; })();
+  const entry = { trick: state.tricks.length, card: key, book: dev?.bookKey ?? null, alt: alts[0].name,
+    ...(dev && dev.at !== state ? { bookTrick: dev.at.tricks.length } : {}) };
+  if ((ddCardScores(dds, state, contract).get(key) ?? 0) < 0) {
     ctx.swapped = true;
-    ctx.log.push({ trick: state.tricks.length, card: key, book: dev?.bookKey ?? null, moved: false,
-      ...(dev && !book ? { bookTrick: dev.at.tricks.length } : {}) });
-    return { ...result, reason: 'fails on the deal as it stands' };
+    ctx.log.push({ ...entry, moved: false });
+    return { swapped: false, reason: 'fails on the deal as it stands' };
   }
+  for (const alt of alts) for (const hands of alt.failsOn || []) {
+    const layout = layoutFromHands(ctx, state, hands);
+    if (!layout) continue;
+    if (!((ddCardScores(dds, withLayout(state, layout), contract).get(key) ?? 0) < 0)) continue;
+    for (const seat of ctx.defenders) {
+      state.remaining[seat] = layout[seat];
+      state.originalRemaining[seat] = parseHand(hands[seat]);
+      for (const s of SUITS) state.originalRemaining[seat][s].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
+    }
+    ctx.swapped = true;
+    ctx.log.push({ ...entry, alt: alt.name, why: alt.why, moved: true });
+    return { swapped: true, reason: alt.name };
+  }
+  return { swapped: false };
+}
+
+// Whether the declarer-side cards played (seq: { seat, suit, rank }) are
+// exactly the pattern 'N SA, S ?, N H*'.
+function matchesLine(line, seq) {
+  const pat = (line || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (pat.length !== seq.length) return false;
+  return pat.every((item, i) => {
+    const [seat, c] = item.split(/\s+/), p = seq[i];
+    if (seat !== p.seat) return false;
+    if (c === '?') return true;
+    if (c[0] !== p.suit) return false;
+    return c[1] === '*' || c.slice(1).replace('10', 'T') === p.rank;
+  });
+}
+
+// The unplayed cards of a failsOn layout ({ W: 'S…', E: 'S…' }, original
+// hands) at this point, or null when it doesn't fit the play so far: every card
+// a defender played is in his hand, following suit when he could, and the
+// declarer side's hands are untouched.
+function layoutFromHands(ctx, state, hands) {
+  const orig = {}, layout = {};
   for (const seat of ctx.defenders) {
-    const played = defenderHistory(state, seat).played;
-    for (const s of SUITS) chosen[seat][s].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
-    state.remaining[seat] = chosen[seat];
-    state.originalRemaining[seat] = {};
-    for (const s of SUITS) state.originalRemaining[seat][s] = [...played[s], ...chosen[seat][s]].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
+    if (!hands[seat]) return null;
+    orig[seat] = parseHand(hands[seat]);
+    if (SUITS.reduce((n, s) => n + orig[seat][s].length, 0) !== 13) return null;
+    layout[seat] = structuredClone(orig[seat]);
   }
-  ctx.swapped = true;
-  ctx.log.push({ trick: state.tricks.length, card: key, book: dev?.bookKey ?? null, moved: true,
-    ...(dev && !book ? { bookTrick: dev.at.tricks.length } : {}) });
-  return { ...result, swapped: true, reason: bookKey ? `the book plays ${bookKey}` : 'a fitting layout beats it' };
+  const unseen = new Set(ctx.defenders.flatMap(seat => SUITS.flatMap(s =>
+    [...state.originalRemaining[seat][s]].map(r => s + r))));
+  for (const seat of ctx.defenders) for (const s of SUITS) for (const r of orig[seat][s])
+    if (!unseen.delete(s + r)) return null;
+  if (unseen.size) return null;
+  const tricks = new Map();
+  for (const p of state.playHistory || []) {
+    const t = tricks.get(p.trickIndex) || []; t.push(p); tricks.set(p.trickIndex, t);
+    if (!ctx.defenders.includes(p.seat)) continue;
+    const led = t[0].suit, hand = layout[p.seat];
+    if (!hand[p.suit].includes(p.rank)) return null;
+    if (p.suit !== led && hand[led].length) return null;
+    hand[p.suit] = hand[p.suit].filter(r => r !== p.rank);
+  }
+  for (const seat of ctx.defenders) for (const s of SUITS) layout[seat][s].sort((x, y) => RANK_VAL[y] - RANK_VAL[x]);
+  return layout;
 }
 
 // Where the play left the book's path: the position before the first
@@ -405,21 +402,6 @@ function equalInHand(state, seat, suit, r1, r2) {
   if (!held.has(r1) || !held.has(r2)) return false;
   const gone = new Set((state.playHistory || []).filter(q => q.suit === suit).map(q => q.rank));
   return RANKS.split('').filter(r => RANK_VAL[r] > lo && RANK_VAL[r] < hi).every(r => held.has(r) || gone.has(r));
-}
-
-// Whether this layout (the defenders' unplayed cards now, plus what they have
-// played) is one where the book's line makes, by the spec's bookMakes: a list of
-// alternatives, each constraints per defender ({ W: { S: [3, 3], H: [3, 13] } }),
-// on the original hands. Written from the solution ("spades 2-2, or the hand
-// with three spades also holds three hearts and two clubs").
-function inBookSet(ctx, state, layout) {
-  const original = {};
-  for (const seat of ctx.defenders) {
-    const played = defenderHistory(state, seat).played;
-    original[seat] = {};
-    for (const s of SUITS) original[seat][s] = [...played[s], ...layout[seat][s]];
-  }
-  return ctx.spec.bookMakes.some(alt => ctx.defenders.every(seat => fitsConstraints(original[seat], alt[seat])));
 }
 
 // Whether the book's line makes on this layout (the defenders' unplayed cards
@@ -648,4 +630,4 @@ async function findBridgeMasterSpec(problemId) {
   return (await loadBridgeMasterSpecs()).get(problemId) || null;
 }
 
-export { inBookSet, bookCard, bookPath, ddDefenderCard, loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };
+export { matchesLine, layoutFromHands, bookLineMakes, bookCard, bookPath, ddDefenderCard, loadBridgeMasterSpecs, findBridgeMasterSpec, createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, fittingLayouts, parseHand, parseLine, fitsConstraints };

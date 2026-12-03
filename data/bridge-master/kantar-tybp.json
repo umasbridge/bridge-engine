@@ -75,6 +75,30 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "single club finesse of the queen",
+    "line": "S SJ, S D4, N DA, N C3, S CQ",
+    "failsOn": [
+     {
+      "W": "SAQ962H85D8732C76",
+      "E": "ST874HK73DT9CKJ52"
+     }
+    ],
+    "why": "East held KJxx of clubs: the queen won, but with dummy short of entries you could not repeat the finesse and had to give East the lead for a spade through your king; running the eight first and repeating the finesse makes three club tricks while only West can win a trick."
+   },
+   {
+    "name": "single club finesse of the queen (via the diamond king)",
+    "line": "S SJ, S D4, N DK, N C3, S CQ",
+    "failsOn": [
+     {
+      "W": "SAQ962H85D8732C76",
+      "E": "ST874HK73DT9CKJ52"
+     }
+    ],
+    "why": "East held KJxx of clubs: the queen won, but with dummy short of entries you could not repeat the finesse and had to give East the lead for a spade through your king; running the eight first and repeating the finesse makes three club tricks while only West can win a trick."
+   }
   ]
  },
  {
@@ -138,6 +162,19 @@
       13
      ]
     }
+   }
+  ],
+  "alternatives": [
+   {
+    "name": "clubs before the hearts",
+    "line": "S DK, N ?, S SA, N ?, S S*, N SK, N C*",
+    "failsOn": [
+     {
+      "W": "SQJ5HK73DQJ63CQT9",
+      "E": "S43H986542DA2C874"
+     }
+    ],
+    "why": "Playing on clubs spent dummy's CA, the entry needed later to cash the heart winners; the book ran the HA and HQ first, letting West's HK win while the CA still waited to reach the HJ and HT for the club losers."
    }
   ]
  },
@@ -329,6 +366,30 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "spade ruffing finesse before testing clubs",
+    "line": "N DA, S D4, N SA, S S2, N SQ, S D5",
+    "failsOn": [
+     {
+      "W": "SK754H54DQJT63CQ6",
+      "E": "S9863H76D982C5432"
+     }
+    ],
+    "why": "West held the spade king, so the ruffing finesse lost, while the club queen was doubleton and would have fallen under the ace and king, which is why the book cashes the top clubs first."
+   },
+   {
+    "name": "spade ruffing finesse after drawing trumps, before testing clubs",
+    "line": "N DA, S D4, N H8, S HK, S HQ, N H9, S S2, N SA, N SQ, S D5",
+    "failsOn": [
+     {
+      "W": "SK754H54DQJT63CQ6",
+      "E": "S9863H76D982C5432"
+     }
+    ],
+    "why": "West held the spade king, so the ruffing finesse lost, while the club queen was doubleton and would have fallen under the ace and king, which is why the book cashes the top clubs first."
+   }
   ]
  },
  {
@@ -380,7 +441,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "74a51fff-1814-4abd-8da1-d7792a7e6ca0",
@@ -512,7 +574,20 @@
    }
   },
   "testLayouts": [],
-  "note": "With clubs gone and trumps drawn, cash the diamond king and duck a diamond: the winner must give a ruff and discard or lead into a tenace."
+  "note": "With clubs gone and trumps drawn, cash the diamond king and duck a diamond: the winner must give a ruff and discard or lead into a tenace.",
+  "alternatives": [
+   {
+    "name": "heart finesse instead of the diamond endplay",
+    "line": "N S6, S SK, S S3, N SA, N H8, S HA, S H5, N HJ",
+    "failsOn": [
+     {
+      "W": "S42H7643D765CKQJ2",
+      "E": "S85HQ92DQT9CAT963"
+     }
+    ],
+    "why": "East held the heart queen, so the finesse lost; cashing the diamond king and ducking a diamond to the eight forces whoever wins to open hearts or give a ruff and discard, whatever the layout."
+   }
+  ]
  },
  {
   "id": "bbdb326a-85b5-4868-8e13-da72d49163cf",
@@ -590,7 +665,20 @@
    }
   },
   "testLayouts": [],
-  "note": "Strip hearts, then lead a low club to the nine: if West wins, he is endplayed."
+  "note": "Strip hearts, then lead a low club to the nine: if West wins, he is endplayed.",
+  "alternatives": [
+   {
+    "name": "cash the club king at once",
+    "line": "N C*, S CK",
+    "failsOn": [
+     {
+      "W": "SJ76HT87543DKJ9CQ",
+      "E": "S9854HJ962DT7CJ54"
+     }
+    ],
+    "why": "With East holding four spades and the DK wrong, the twelfth trick had to come from an endplay; cashing the CK at once spoiled the timing, while the book stripped the hearts, ruffed in dummy and led a low club so that the defender in with the club jack had to lead into a tenace or give a ruff and discard."
+   }
+  ]
  },
  {
   "id": "0f04b6be-54a4-4a27-8006-4725665265f0",
@@ -694,7 +782,35 @@
   "line": "N SA, S S2, N H6, S HK, S HT, N H7",
   "constraints": {},
   "testLayouts": [],
-  "note": "Heart king then run the ten guarantees four heart tricks whatever the split."
+  "note": "Heart king then run the ten guarantees four heart tricks whatever the split.",
+  "alternatives": [
+   {
+    "name": "cash the heart ace first",
+    "line": "N SA, S S2, N HA",
+    "failsOn": [
+     {
+      "W": "S65HQ532DKJ54CJ87",
+      "E": "SKJ843H4D9876CT96"
+     },
+     {
+      "W": "S65HQ32DKJ54CJ876",
+      "E": "SKJ843H54D9876CT9"
+     }
+    ],
+    "why": "West held the heart queen guarded and East five spades: after the ace and king the queen still won and East cashed his spades; leading to the king and running the ten guarantees four heart tricks without giving West the lead."
+   },
+   {
+    "name": "heart king then ace, playing for the drop",
+    "line": "N SA, S S2, N H6, S HK, S H*, N HA",
+    "failsOn": [
+     {
+      "W": "S65HQ32DKJ54CJ876",
+      "E": "SKJ843H54D9876CT9"
+     }
+    ],
+    "why": "West held the heart queen guarded and East five spades: rising with the ace left the queen to win and East cashed his spades; letting the ten run after the king guarantees four heart tricks without giving West the lead."
+   }
+  ]
  },
  {
   "id": "1a6a8144-f10b-4788-a160-85d4caeb7137",
@@ -792,7 +908,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "038738ad-2d79-47f3-8215-6ae69532f763",
@@ -1013,6 +1130,19 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "clubs before hearts",
+    "line": "N DA, S ?, N C*",
+    "failsOn": [
+     {
+      "W": "S63H852DQJ53CAT74",
+      "E": "SA42HA9743DT86C85"
+     }
+    ],
+    "why": "The defenders won the club ace and drove out your diamond king while they still held both major aces, so their diamond trick was ready before dummy's clubs could take your loser; starting hearts at once sets up the third heart for a diamond discard in time."
+   }
   ]
  },
  {
@@ -1038,7 +1168,7 @@
   "level": 6,
   "start": "W S2",
   "type": "percentage",
-  "line": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3",
+  "line": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3, N HT",
   "constraints": {},
   "testLayouts": [],
   "note": "Draw two rounds of trumps; if a trump is still out, take the heart finesse of the ten for a spade discard.",
@@ -1122,6 +1252,32 @@
       13
      ]
     }
+   }
+  ],
+  "alternatives": [
+   {
+    "name": "heart finesse before testing clubs",
+    "line": "N SA, S ?, N H*, S ?, S H3, N HT",
+    "failsOn": [
+     {
+      "W": "SQ832H9742DJ98CQ5",
+      "E": "SK76HJ65DQT32C986",
+      "bookLine": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3, N HA"
+     }
+    ],
+    "why": "The queen of clubs was doubleton: cashing the ace and king first would have made the heart finesse unnecessary."
+   },
+   {
+    "name": "heart finesse after one round of trumps",
+    "line": "N SA, S ?, N C7, S CA, S HQ, N ?, S H3, N HT",
+    "failsOn": [
+     {
+      "W": "SQ832H9742DJ98CQ5",
+      "E": "SK76HJ65DQT32C986",
+      "bookLine": "N SA, S S4, N C7, S CA, S CK, N CJ, S HQ, N H8, S H3, N HA"
+     }
+    ],
+    "why": "The queen of clubs was doubleton: a second round of trumps would have dropped it and made the heart finesse unnecessary."
    }
   ]
  },
@@ -1278,7 +1434,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "3e72624d-ed7f-4de7-b0b1-e08f1bdfb726",
@@ -1364,7 +1521,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "6c77e761-b29d-42fe-a13a-c2020529971f",
@@ -1496,7 +1654,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "29c067d2-e67e-4a80-9ac7-2d55e3b0bddb",
@@ -1636,7 +1795,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "943c3943-c435-4c14-8a03-eaf8640ddccc",
@@ -1811,6 +1971,19 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "spade from hand toward the queen",
+    "line": "N DJ, N H*, S HA, S S3",
+    "failsOn": [
+     {
+      "W": "SJ9HQ8763DQ2CT972",
+      "E": "SA62H4DA543CQ8653"
+     }
+    ],
+    "why": "Leading trumps from your hand let the defence arrange to win the ace and give West his diamond ruff while keeping a second trump trick; a low spade from dummy holds the losses to the ace and one ruff."
+   }
   ]
  },
  {
@@ -1866,7 +2039,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "c7cede08-704f-4138-b8ea-012982839d01",
@@ -2022,7 +2196,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "eb08daee-9243-4bdd-b84c-7fe29cfd5720",
@@ -2131,6 +2306,19 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "club queen from hand instead of the ace",
+    "line": "N H6, S HA, S CQ",
+    "failsOn": [
+     {
+      "W": "SKJ76HJT93D2CT876",
+      "E": "S32H87542DT9875CK"
+     }
+    ],
+    "why": "East's king of clubs was singleton: leading the queen let it win and West's T87 still held a club trick, so two clubs were lost; the book's CA first dropped the king."
+   }
   ]
  },
  {
@@ -2230,7 +2418,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "2579cbdf-b4a3-4bd8-9578-1a297fd148a1",
@@ -2339,7 +2528,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "33c41401-cd0d-4d95-a43b-4751a62c8e28",
@@ -2494,6 +2684,19 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "cash the diamond king before using the spade entry",
+    "line": "N HJ, S C9, N D7, S DA, S DK",
+    "failsOn": [
+     {
+      "W": "STHKQ87DJ86432C85",
+      "E": "SJ32H6542D5CAQ432"
+     }
+    ],
+    "why": "East had a singleton diamond and ruffed the king; crossing to the spade king to discard the diamond nine on the heart nine avoids giving him that ruff."
+   }
   ]
  },
  {
@@ -2576,7 +2779,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "777bb739-e498-41ab-9ae6-889c4dcca65d",
@@ -2747,7 +2951,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "ac57efcd-d752-4798-aa83-74330ea5cf9e",
@@ -2846,7 +3051,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "46cefdf1-2860-4b7b-b6a9-a5cfb43beeab",
@@ -2994,6 +3200,19 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "repeat the club finesse with the queen",
+    "line": "N CQ",
+    "failsOn": [
+     {
+      "W": "SJ9762HKT8DJ85C73",
+      "E": "ST843HJ93DKT9CK95"
+     }
+    ],
+    "why": "East had ducked with the club king, so the second finesse lost and you still held the spade king, cutting you off from dummy's clubs; the ace and then the queen, discarding the spade king, keeps the spade queen as the entry."
+   }
   ]
  },
  {
@@ -3116,7 +3335,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "f6ae1452-d13c-4f1c-acdb-dc955fe95fea",
@@ -3246,6 +3466,30 @@
      ]
     }
    }
+  ],
+  "alternatives": [
+   {
+    "name": "club finesse that loses to East",
+    "line": "S C3, N CJ",
+    "failsOn": [
+     {
+      "W": "SAK92HJ987DJ87C65",
+      "E": "ST84HT6DK9543CQ72"
+     }
+    ],
+    "why": "East held the club queen and, once in, led a spade through your jack; leading the jack from dummy can only lose to West, who cannot attack spades from his side."
+   },
+   {
+    "name": "club finesse that loses to East (ten)",
+    "line": "S C3, N CT",
+    "failsOn": [
+     {
+      "W": "SAK92HJ987DJ87C65",
+      "E": "ST84HT6DK9543CQ72"
+     }
+    ],
+    "why": "East held the club queen and, once in, led a spade through your jack; leading the jack from dummy can only lose to West, who cannot attack spades from his side."
+   }
   ]
  },
  {
@@ -3360,6 +3604,19 @@
       "CT"
      ]
     }
+   }
+  ],
+  "alternatives": [
+   {
+    "name": "finesse the nine without cashing the king",
+    "line": "N D8, S HT, S H7, N H9",
+    "failsOn": [
+     {
+      "W": "SQT3H432D763CJT52",
+      "E": "SKJ86HJ8DQT952C87"
+     }
+    ],
+    "why": "East's jack of trumps was doubleton: cashing the HK first dropped it, while the immediate finesse of the nine lost to it."
    }
   ]
  },
@@ -3553,7 +3810,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "3c538850-7ab7-4e00-a721-32b1aef24b0d",
@@ -3597,7 +3855,8 @@
    }
   },
   "testLayouts": [],
-  "note": "Give up the club trick at once, before cashing the CA, so the long clubs and the HA entry stay connected."
+  "note": "Give up the club trick at once, before cashing the CA, so the long clubs and the HA entry stay connected.",
+  "alternatives": []
  },
  {
   "id": "fa2f992f-d383-4eb0-aa5e-4d33d47b5b7d",
@@ -3882,7 +4141,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "bf786223-e42e-4a82-a045-ffed586f6404",
@@ -3990,7 +4250,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "670fe573-e844-4414-983b-271d28d50027",
@@ -4100,7 +4361,8 @@
   "line": "S C6, N CQ, N HA, S CK, N H4, S S2, S DA, N C3, S DK, N H5, S D6, N S9, N HJ, S ST, S D8, N SQ, N H9, S SA, S D4, N SJ, N S8, S SK, S D3, N H8",
   "constraints": {},
   "testLayouts": [],
-  "note": "Throw the CK on the HA, cash the top diamonds early, then complete a high crossruff."
+  "note": "Throw the CK on the HA, cash the top diamonds early, then complete a high crossruff.",
+  "alternatives": []
  },
  {
   "id": "e2f6212e-7a93-48ee-849c-8023b9ff98c3",
@@ -4179,7 +4441,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "65116d5a-8225-43db-8e7d-346a49b2048b",
@@ -4338,7 +4601,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "288fbb72-6361-489d-9b28-d7f3596eb5c3",
@@ -4467,6 +4731,32 @@
       3
      ]
     }
+   }
+  ],
+  "alternatives": [
+   {
+    "name": "club finesse first",
+    "line": "S HA, S C4, N CJ",
+    "failsOn": [
+     {
+      "W": "ST932HQT843D82C32",
+      "E": "SQ54HK97DK76CK876",
+      "bookLine": "S HA, S CQ, N CA, N DQ"
+     }
+    ],
+    "why": "East held the CK and cleared the hearts; the book used the CA as the entry for the diamond finesses, and with diamonds 2-3 the king fell under the ace without needing the club finesse."
+   },
+   {
+    "name": "run the club queen",
+    "line": "S HA, S CQ, N C9",
+    "failsOn": [
+     {
+      "W": "ST932HQT843D82C32",
+      "E": "SQ54HK97DK76CK876",
+      "bookLine": "S HA, S CQ, N CA, N DQ"
+     }
+    ],
+    "why": "East held the CK and cleared the hearts; the book overtook with the CA to take the diamond finesses, and with diamonds 2-3 the king fell under the ace without needing the club finesse."
    }
   ]
  },
@@ -4683,7 +4973,8 @@
      ]
     }
    }
-  ]
+  ],
+  "alternatives": []
  },
  {
   "id": "6b458de3-cf01-4889-8a55-1934233540db",
