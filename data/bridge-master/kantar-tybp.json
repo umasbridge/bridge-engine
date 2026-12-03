@@ -513,13 +513,13 @@
  {
   "id": "038738ad-2d79-47f3-8215-6ae69532f763",
   "num": "1.22",
-  "md": "md|2SAKT9876HAQD32CAT,S53HK5DAKJ94CQ987,SQ2HJ32D765CJ5432,SJ4HT98764DQT8CK6|",
+  "md": "md|2SAKT9876HAQD32CAT,S53HK5DAKJ94CQ986,SQ2HJ43D765CJ5432,SJ4HT98762DQT8CK7|",
   "declarer": "S",
   "trump": "S",
   "level": 4,
   "start": "W DK, N D5, E D8, S D2, W DA, N D6, E DT, S D3, W D4, N D7, E DQ",
   "type": "percentage",
-  "line": "S S6, S HQ, N H2",
+  "line": "S S6, S HQ, N H3",
   "constraints": {
    "W": {
     "has": [

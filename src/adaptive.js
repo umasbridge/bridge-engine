@@ -57,16 +57,41 @@ function createBridgeMaster(spec, state) {
   // The user takes over after spec.start (the app may create this before the
   // recorded plays are replayed).
   const start = cloneState(state);
-  for (const c of parseLine(spec.start).slice(start.playHistory.length)) applyCard(start, c);
+  const off = specMismatch(spec, state);
+  if (off) console.warn(`[bridge-master] ${spec.num}: ${off}; Bridge Master off for this problem`);
+  if (!off) for (const c of parseLine(spec.start).slice(start.playHistory.length)) applyCard(start, c);
   return {
     spec,
+    off,                               // why the spec doesn't fit this deal (then no moves)
     defenders: defendersOf(state.declarer),
-    line: parseLine(spec.line),
+    // Line cards the hand doesn't hold (a spec error) would hold the line up forever.
+    line: off ? [] : parseLine(spec.line).filter(c => start.remaining[c.seat]?.[c.suit]?.includes(c.rank)),
     start,                             // the position the user takes over
     path: null,                        // the book's play from there (bookPath)
     swapped: false,
     log: [],
   };
+}
+
+// The spec was made for one deal and one recorded play (spec.md, spec.start):
+// when the problem's deal has since been edited, or its plays differ, the
+// spec's line and layouts no longer apply. Returns the reason, or null.
+function specMismatch(spec, state) {
+  const hands = (spec.md || '').replace(/^md\|\d?/, '').replace(/\|$/, '').split(',');
+  const seats = ['S', 'W', 'N', 'E'];
+  for (let i = 0; i < 4; i++) {
+    const want = parseHand(hands[i] || ''), have = state.originalRemaining?.[seats[i]];
+    if (!have) return 'no deal';
+    for (const su of SUITS) {
+      const a = [...want[su]].sort().join(''), b = [...have[su]].sort().join('');
+      if (a !== b) return `the deal differs from the spec's (${seats[i]} ${su})`;
+    }
+  }
+  const startPlays = parseLine(spec.start);
+  const played = state.playHistory || [];
+  for (let i = 0; i < Math.min(played.length, startPlays.length); i++)
+    if (played[i].suit !== startPlays[i].suit || played[i].rank !== startPlays[i].rank) return 'the recorded play differs from the spec\'s';
+  return null;
 }
 
 // Cards each defender has played, and suits each has shown out of.
@@ -235,9 +260,12 @@ function bookPath(dds, ctx) {
 function nextOnPath(dds, ctx, state) {
   const path = bookPath(dds, ctx);
   const played = (state.playHistory || []).slice(ctx.start.playHistory.length);
-  if (firstOffPath(ctx, path, played) < played.length) return null;
+  const off = firstOffPath(ctx, path, played);
+  if (off < played.length) return null;
   const next = path[played.length];
-  return next && next.seat === state.turn ? next : null;
+  if (!next || next.seat !== state.turn) return null;
+  const rank = off.subs.get(next.seat + next.suit + next.rank);
+  return rank ? { ...next, rank } : next;
 }
 
 function bookCard(dds, ctx, state) {
@@ -248,7 +276,7 @@ function bookCard(dds, ctx, state) {
 // defenders' unplayed cards (state.remaining / originalRemaining) to a fitting
 // layout where it fails. Returns { swapped, reason }.
 function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
-  if (ctx.swapped || sideOf(state.turn) !== sideOf(state.declarer)) return { swapped: false };
+  if (ctx.off || ctx.swapped || sideOf(state.turn) !== sideOf(state.declarer)) return { swapped: false };
   const layouts = fittingLayouts(ctx, state, opts);
   const key = card.suit + card.rank;
   const contract = { level: state.contractLevel };
@@ -315,7 +343,7 @@ function deviation(dds, ctx, state) {
   if (ctx.line.every(c => seen.has(c.seat + c.suit + c.rank))) return null;
   const path = bookPath(dds, ctx);
   const played = (state.playHistory || []).slice(ctx.start.playHistory.length);
-  const i = firstOffPath(ctx, path, played);
+  const i = +firstOffPath(ctx, path, played);
   if (i >= played.length) return null;
   const p = path[i];
   if (!p || sideOf(p.seat) !== sideOf(state.declarer) || p.seat !== played[i].seat) return null;
@@ -330,13 +358,21 @@ function deviation(dds, ctx, state) {
 // with the S8 and S7 in hand) stays on it.
 function firstOffPath(ctx, path, played) {
   const st = cloneState(ctx.start);
+  // After an equal card stands in for the path's, the path's later play of the
+  // card already played means the one still held (H3 then H4 for H4 then H3).
+  const subs = new Map();
+  // A number (the index), carrying the substitutions for the next path card.
+  const out = i => Object.assign(new Number(i), { subs });
   for (let i = 0; i < played.length; i++) {
     const p = path[i], c = played[i];
-    if (!p) return i;
-    if (!(p.seat === c.seat && p.suit === c.suit && (p.rank === c.rank || equalInHand(st, c.seat, c.suit, p.rank, c.rank)))) return i;
+    if (!p) return out(i);
+    const k = p.seat + p.suit;
+    const rank = subs.get(k + p.rank) ?? p.rank;
+    if (!(p.seat === c.seat && p.suit === c.suit && (rank === c.rank || equalInHand(st, c.seat, c.suit, rank, c.rank)))) return out(i);
+    if (rank !== c.rank) { subs.set(k + c.rank, rank); subs.delete(k + p.rank); }
     applyCard(st, { suit: c.suit, rank: c.rank });
   }
-  return played.length;
+  return out(played.length);
 }
 
 function equalInHand(state, seat, suit, r1, r2) {
