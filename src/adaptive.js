@@ -285,7 +285,11 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   // off it, where the user left it (deviation). Percentage problems with
   // neither (the path or the line is over) are not judged.
   const dev = book ? { at: cloneState(state), bookKey } : deviation(dds, ctx, state);
-  if (ctx.spec.type === 'percentage' && !dev) return { swapped: false, layouts: layouts.length };
+  // A spec that says where the book's line makes (bookMakes) is judged at every
+  // card: the card is wrong when it fails in a fitting layout where the book's
+  // line makes.
+  const bookSet = ctx.spec.bookMakes;
+  if (ctx.spec.type === 'percentage' && !dev && !bookSet) return { swapped: false, layouts: layouts.length };
 
   // The nearest layout (fewest cards moved; the current deal first) where the
   // card fails double dummy and the book's line, played from that point, still
@@ -298,9 +302,11 @@ function bridgeMasterStep(dds, ctx, state, card, opts = {}) {
   layouts.sort((x, y) => distance(state, x, a) - distance(state, y, a));
   let chosen = null, failing = 0, tries = 0;
   for (const layout of layouts) {
+    if (bookSet && !inBookSet(ctx, state, layout)) continue;
     const scores = ddCardScores(dds, withLayout(state, layout), contract);
     if (!((scores.get(key) ?? 0) < 0)) continue;
-    if (dev) {
+    if (bookSet) ;
+    else if (dev) {
       if (book && !((scores.get(bookKey) ?? -1) >= 0)) continue;
       if (tries++ >= 12) break;
       if (!bookLineMakes(dds, ctx, dev, state, layout)) continue;
@@ -379,6 +385,21 @@ function equalInHand(state, seat, suit, r1, r2) {
   if (!held.has(r1) || !held.has(r2)) return false;
   const gone = new Set((state.playHistory || []).filter(q => q.suit === suit).map(q => q.rank));
   return RANKS.split('').filter(r => RANK_VAL[r] > lo && RANK_VAL[r] < hi).every(r => held.has(r) || gone.has(r));
+}
+
+// Whether this layout (the defenders' unplayed cards now, plus what they have
+// played) is one where the book's line makes, by the spec's bookMakes: a list of
+// alternatives, each constraints per defender ({ W: { S: [3, 3], H: [3, 13] } }),
+// on the original hands. Written from the solution ("spades 2-2, or the hand
+// with three spades also holds three hearts and two clubs").
+function inBookSet(ctx, state, layout) {
+  const original = {};
+  for (const seat of ctx.defenders) {
+    const played = defenderHistory(state, seat).played;
+    original[seat] = {};
+    for (const s of SUITS) original[seat][s] = [...played[s], ...layout[seat][s]];
+  }
+  return ctx.spec.bookMakes.some(alt => ctx.defenders.every(seat => fitsConstraints(original[seat], alt[seat])));
 }
 
 // Whether the book's line makes on this layout (the defenders' unplayed cards

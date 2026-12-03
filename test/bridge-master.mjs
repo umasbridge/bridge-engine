@@ -5,12 +5,16 @@
 //      punished (the deal turns against it) or not. Declarer then plays double
 //      dummy, so a punished alternative must fail even against perfect play.
 //
+// 3. With bookMakes (where the book's line makes): every book card makes double
+//    dummy in the fitting layouts inside the set (SET line otherwise).
+//
 // BM_FILE=<path> (default data/bridge-master/kantar-tybp.json), BM_FILTER=<num>,
 // BM_DEVIATIONS=0 skips part 2, BM_VERBOSE=1.
 
 import { readFileSync } from 'node:fs';
 import { parseDeal, initPlay, applyCard, loadSolver, legalMoves, isComplete, sideOf, ddSuggest, ddCardScores } from '../index.js';
-import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath } from '../src/adaptive.js';
+import { createBridgeMaster, bridgeMasterStep, bridgeMasterDefend, parseLine, fittingLayouts, ddDefenderCard, bookCard, bookPath, fitsConstraints } from '../src/adaptive.js';
+const handStr = h => ['S', 'H', 'D', 'C'].map(s => s + h[s].join('')).join('');
 
 const dds = await loadSolver();
 const file = process.env.BM_FILE || new URL('../data/bridge-master/kantar-tybp.json', import.meta.url);
@@ -110,6 +114,37 @@ for (const spec of specs) {
       applyCard(st, card);
     }
     if (gaps.length) console.log(`GAP  ${spec.num} book card fails in fitting layouts where another card makes: ${gaps.join(' ')}`);
+  }
+  // bookMakes: the book deal (when the line makes there) lies in the set, and in
+  // fitting layouts inside the set every book card on the path makes double
+  // dummy (else the set is too wide, or the line is wrong).
+  if (spec.bookMakes) {
+    const st = setup(spec), cx = createBridgeMaster(spec, st);
+    const out = [];
+    const inSet = (state, layout) => {
+      const orig = {};
+      for (const seat of cx.defenders) { orig[seat] = {}; for (const su of ['S', 'H', 'D', 'C']) orig[seat][su] = [...state.originalRemaining[seat][su]].filter(r => !state.remaining[seat][su].includes(r)).concat(layout[seat][su]); }
+      return spec.bookMakes.some(alt => cx.defenders.every(seat => fitsConstraints(orig[seat], alt[seat])));
+    };
+    if (book.made && !inSet(st, { [cx.defenders[0]]: st.remaining[cx.defenders[0]], [cx.defenders[1]]: st.remaining[cx.defenders[1]] })) out.push('book deal not in the set');
+    let n = 0, total = 0;
+    while (!isComplete(st)) {
+      let card;
+      if (sideOf(st.turn) === sideOf(st.declarer)) {
+        card = bookCard(dds, cx, st);
+        if (!card) break;
+        const bad = [];
+        for (const layout of fittingLayouts(cx, st)) {
+          if (!inSet(st, layout)) continue;
+          total++;
+          const sc = ddCardScores(dds, { ...st, remaining: { ...st.remaining, ...layout } }, { level: spec.level });
+          if ((sc.get(card.suit + card.rank) ?? 0) < 0) { n++; bad.push(layout); }
+        }
+        if (bad.length) out.push(`${st.turn}${card.suit}${card.rank}@${st.tricks.length + 1} fails in ${bad.length}, e.g. W ${handStr(bad[0][cx.defenders.includes('W') ? 'W' : 'N'])}`);
+      } else card = bridgeMasterDefend(dds, cx, st);
+      applyCard(st, card);
+    }
+    console.log(`${out.length ? 'SET ' : 'set '} ${spec.num} bookMakes: ${out.length ? out.join('; ') : 'book cards make in all ' + total + ' set layouts checked'}`);
   }
   if (process.env.BM_DEVIATIONS === '0') continue;
 
