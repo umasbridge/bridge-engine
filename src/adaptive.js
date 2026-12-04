@@ -462,8 +462,12 @@ function ddDefenderCard(dds, state) {
   if (scores.size < 2) return natural;
   const best = Math.min(...scores.values());
   const cards = [...scores.keys()].filter(k => scores.get(k) === best).map(k => ({ suit: k[0], rank: k[1] }));
-  const groups = equalGroups(state, cards);
+  const groups = mergeSpots(state, equalGroups(state, cards));
   if (groups.length < 2) return natural;
+  // Third hand to a trick declarer's side already wins, declarer playing last:
+  // his card only completes it, there's nothing here to make harder.
+  if (state.trick.length === 2 && sideOf(currentWinnerSeat(state)) === sideOf(state.declarer)
+      && groups.every(g => !beatsTrick(state, g[0]))) return natural;
   const key = c => c.suit + c.rank;
   const naturalGroup = groups.find(g => g.some(c => key(c) === key(natural)));
   let pick = natural, pickGuess = declarerGuess(dds, state, natural);
@@ -479,6 +483,22 @@ function ddDefenderCard(dds, state) {
 
 // Cards of one suit with no outstanding card between them (in this hand's
 // view: not held, not played) are one group, highest first.
+// Following suit, the spot cards (nine and below) that can't beat the trick
+// are one choice (which one is only carding): each guess costs ~24 solves
+// (TYBP 1.27: East's H6, H5 and H3 under dummy's HA took seconds).
+function mergeSpots(state, groups) {
+  if (!state.trick.length) return groups;
+  const led = state.trick[0].suit, out = [];
+  let spots = null;
+  for (const g of groups) {
+    if (g[0].suit === led && RANK_VAL[g[0].rank] < RANK_VAL.T && !beatsTrick(state, g[0])) {
+      if (spots) spots.push(...g); else out.push(spots = [...g]);
+    } else out.push(g);
+  }
+  if (spots) spots.sort((x, y) => RANK_VAL[y.rank] - RANK_VAL[x.rank]);
+  return out;
+}
+
 function equalGroups(state, cards) {
   const groups = [];
   for (const suit of SUITS) {
