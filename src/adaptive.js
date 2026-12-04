@@ -440,8 +440,7 @@ function bookLineMakes(dds, ctx, dev, state, layout) {
 
 // The natural card among the double-dummy best (ddDefenderCard's fallback):
 //   lead          top of a sequence (the solver lists a group by its top card)
-//   second hand   a sure winner (beats every card this defender can't see),
-//                 else low
+//   second hand   low
 //   third hand    high against a hidden fourth hand (lowest of touching cards),
 //                 unless partner's card is a sure winner; against dummy fourth,
 //                 the cheapest card that beats the trick and dummy's cards
@@ -474,28 +473,31 @@ function ddDefenderCard(dds, state) {
   const lead = !state.trick.length;
   for (const g of groups) {
     if (g === naturalGroup) continue;
-    const c = lead ? g[0] : g[g.length - 1];          // top of a sequence to lead, else lowest
+    // Top of a sequence to lead (low from spot cards), else lowest.
+    const c = lead && RANK_VAL[g[0].rank] >= RANK_VAL.T ? g[0] : g[g.length - 1];
     const g2 = declarerGuess(dds, state, c);
-    if (g2 > pickGuess + HARDER_MARGIN) { pick = c; pickGuess = g2; }
+    // Clearly harder; or any chance at all to go wrong where the card so far
+    // leaves declarer a sure line (1.32: West's diamond return after the SQ).
+    if (g2 > pickGuess + HARDER_MARGIN || (pickGuess === 0 && g2 > 0)) { pick = c; pickGuess = g2; }
   }
   return pick;
 }
 
 // Cards of one suit with no outstanding card between them (in this hand's
 // view: not held, not played) are one group, highest first.
-// Following suit, the spot cards (nine and below) that can't beat the trick
-// are one choice (which one is only carding): each guess costs ~24 solves
-// (TYBP 1.27: East's H6, H5 and H3 under dummy's HA took seconds).
+// The spot cards (nine and below) of a suit are one choice when they can't
+// beat the trick (following suit) or on lead (led low: fourth best is carding):
+// which one is only carding, and each guess costs ~24 solves (TYBP 1.27:
+// East's H6, H5 and H3 under dummy's HA took seconds).
 function mergeSpots(state, groups) {
-  if (!state.trick.length) return groups;
-  const led = state.trick[0].suit, out = [];
-  let spots = null;
+  const led = state.trick.length ? state.trick[0].suit : null, out = [], spots = {};
   for (const g of groups) {
-    if (g[0].suit === led && RANK_VAL[g[0].rank] < RANK_VAL.T && !beatsTrick(state, g[0])) {
-      if (spots) spots.push(...g); else out.push(spots = [...g]);
+    const s = g[0].suit;
+    if (RANK_VAL[g[0].rank] < RANK_VAL.T && (led ? s === led && !beatsTrick(state, g[0]) : true)) {
+      if (spots[s]) spots[s].push(...g); else out.push(spots[s] = [...g]);
     } else out.push(g);
   }
-  if (spots) spots.sort((x, y) => RANK_VAL[y.rank] - RANK_VAL[x.rank]);
+  for (const g of Object.values(spots)) g.sort((x, y) => RANK_VAL[y.rank] - RANK_VAL[x.rank]);
   return out;
 }
 
@@ -537,13 +539,11 @@ function naturalDefenderCard(dds, state) {
   const unseenTop = topUnseen(state, led);
   const beat = follow.filter(c => beatsTrick(state, c));
   if (pos === 1) {
-    // A sure winner is taken, else low. Dummy playing fourth counts too: 1.29's
-    // DK in front of dummy's DA is no winner (taking it spares declarer the finesse).
-    const fourth = { N: 'E', E: 'S', S: 'W', W: 'N' }[state.turn];
-    const behind = fourth === partnerOf(state.declarer)
-      ? Math.max(0, ...state.remaining[fourth][led].map(r => RANK_VAL[r])) : 0;
-    const sure = beat.filter(c => rv(c) > unseenTop && rv(c) > behind);
-    return sure.length ? low(sure) : low(follow);
+    // Second hand low. These cards are all double-dummy best, so ducking costs
+    // nothing, and taking a sure winner can hand declarer the rest (TYBP 1.32:
+    // East's SA on dummy's S2 leaves declarer ten top tricks; ducking leaves
+    // him to guess the K or the J, then the diamonds).
+    return low(follow);
   }
   if (pos === 2) {
     const partnerWinning = currentWinnerSeat(state) === partnerOf(state.turn);

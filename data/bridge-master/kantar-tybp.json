@@ -2896,7 +2896,7 @@
   "level": 4,
   "start": "W CA, N C4, E CQ, S C3, W ST, N SA, E S6, S S5, N CK, E C2, S SQ, W C6, N S2, E SJ, S H6, W S8, S HK, W HA, N H5, E H2, W S9, N S3, E S7, S H7, S H9, W H3, N HQ, E H4, N S4, E SK, S HT, W C7",
   "type": "percentage",
-  "line": "S D6, N DA, N D5, S D7",
+  "line": "S D6, N DA, N D5, S DQ",
   "constraints": {
    "W": {
     "has": [
@@ -3669,7 +3669,7 @@
   "level": 4,
   "start": "W D3, N D5, E DT, S D4, E DA",
   "type": "guaranteed",
-  "line": "S S4, N D6, S S8, N S2, N C5, S CA, S SK, N S7, S SQ, N H3, S HK, N H4, S HQ, N H7, S HJ, N HA",
+  "line": "S S4, N D6, S S8, N S2, S SK",
   "constraints": {
    "W": {
     "S": [
