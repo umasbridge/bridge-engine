@@ -8,9 +8,9 @@
     ".": "./index.js",
     "./*": "./*"
   },
-  "files": ["index.js", "src", "dds", "data"],
+  "files": ["index.js", "src", "dds"],
   "scripts": {
-    "test": "node test/smoke.mjs && node test/cases.mjs",
+    "test": "node test/smoke.mjs && node test/cases.mjs && node test/defence.mjs",
     "test:book": "node test/book.mjs"
   }
 }
