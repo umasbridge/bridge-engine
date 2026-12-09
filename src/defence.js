@@ -105,83 +105,87 @@ function withLayout(state, layout) {
   return s;
 }
 
-// The natural card among the double-dummy best (ddDefenderCard's fallback):
-//   lead          top of a sequence (the solver lists a group by its top card)
-//   second hand   low
-//   third hand    high against a hidden fourth hand (lowest of touching cards),
-//                 unless partner's card is a sure winner; against dummy fourth,
-//                 the cheapest card that beats the trick and dummy's cards
-//   fourth hand   the cheapest card that wins
-//   otherwise     low; a discard is the lowest non-honour
-// Among the double-dummy best cards, the one that leaves declarer clearly more
-// to guess at his next card ("does it make declarer's life harder": of the
-// layouts he can't tell apart, more where the contract can be made but his best
-// single card fails); else the natural card. Not the raw share of layouts that
-// make: that moves with what the card shows (a ruff with the DQ places it), not
-// with any guess (TYBP 1.8: East discarded instead of ruffing). One card is tried per
-// group of equal cards; the margin keeps sampling noise from deciding.
-const HARDER_MARGIN = 0.1;
+// The defender's card, in three steps:
+//  1. Double-dummy result. If some card beats the contract, only the cards that
+//     beat it by most. If none does, every card: a made contract is made, and
+//     saving an overtrick isn't worth handing declarer his tricks (TYBP 3.5:
+//     East's DA, best double dummy by one overtrick, sets up dummy's DK).
+//  2. Tree value (treeValue): how often declarer's side, trying each different
+//     card at its next TREE_DEPTH decisions, goes down. A card clearly below the
+//     best (by TREE_GAP) is dropped; a clear winner is the pick. The values come
+//     from a declarer who plays any card, so only clear differences count, and
+//     a deeper tree is noisier, not better (1.32's return went wrong at 6).
+//  3. Among the close ones, the rules (ruleCard): the natural card unless
+//     another leaves declarer clearly more to guess at his next card.
+const TREE_DEPTH = 3, TREE_GAP = 0.15, HARDER_MARGIN = 0.1;
 function ddDefenderCard(dds, state) {
-  const pick = ddBestCard(dds, state);
-  if (sideOf(state.turn) === sideOf(state.declarer) || state.trick.length || !establishesDummyCard(state, pick)) return pick;
-  const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
-  return Math.min(...scores.values()) >= 0 ? quietLead(state, scores, pick) : pick;
-}
-
-function ddBestCard(dds, state) {
   const natural = naturalDefenderCard(dds, state);
   if (sideOf(state.turn) === sideOf(state.declarer)) return natural;
   const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
   if (scores.size < 2) return natural;
   const best = Math.min(...scores.values());
-  const cards = [...scores.keys()].filter(k => scores.get(k) === best).map(k => ({ suit: k[0], rank: k[1] }));
+  const cards = [...scores.keys()].filter(k => best >= 0 || scores.get(k) === best).map(k => ({ suit: k[0], rank: k[1] }));
   const groups = mergeSpots(state, equalGroups(state, cards));
   if (groups.length < 2) return natural;
   // Third hand to a trick declarer's side already wins, declarer playing last:
   // his card only completes it, there's nothing here to make harder.
   if (state.trick.length === 2 && sideOf(currentWinnerSeat(state)) === sideOf(state.declarer)
       && groups.every(g => !beatsTrick(state, g[0]))) return natural;
-  const key = c => c.suit + c.rank;
-  const naturalGroup = groups.find(g => g.some(c => key(c) === key(natural)));
-  let pick = natural, pickGuess = declarerGuess(dds, state, natural);
   const lead = !state.trick.length;
-  for (const g of groups) {
-    if (g === naturalGroup) continue;
-    // Top of a sequence to lead (low from spot cards), else lowest.
-    const c = lead && RANK_VAL[g[0].rank] >= RANK_VAL.T ? g[0] : g[g.length - 1];
-    const g2 = declarerGuess(dds, state, c);
-    // Clearly harder; or any chance at all to go wrong where the card so far
-    // leaves declarer a sure line (1.32: West's diamond return after the SQ).
-    if (g2 > pickGuess + HARDER_MARGIN || (pickGuess === 0 && g2 > 0)) { pick = c; pickGuess = g2; }
+  // Top of a sequence to lead (low from spot cards), else lowest.
+  const rep = g => lead && RANK_VAL[g[0].rank] >= RANK_VAL.T ? g[0] : g[g.length - 1];
+  const rows = groups.map(g => ({ g, c: rep(g), v: treeValue(dds, state, rep(g)) }));
+  const top = Math.max(...rows.map(r => r.v));
+  const close = rows.filter(r => r.v >= top - TREE_GAP);
+  if (close.length === 1) return close[0].c;
+  return ruleCard(dds, state, close, natural, scores);
+}
+
+// After the defender's card, the share of declarer's tries that go down: at each
+// of his side's next `depth` decisions he plays each different card (equal
+// cards once), the defenders their natural double-dummy card. Forced plays
+// don't count as decisions.
+function treeValue(dds, state, card, depth = TREE_DEPTH) {
+  const s = cloneState(state);
+  applyCard(s, card);
+  advanceDefenders(dds, s);
+  return declarerFails(dds, s, depth);
+}
+function advanceDefenders(dds, s) {
+  while (!isComplete(s) && sideOf(s.turn) !== sideOf(s.declarer)) applyCard(s, naturalDefenderCard(dds, s));
+}
+function declarerFails(dds, s, depth) {
+  if (isComplete(s)) return 0;
+  const scores = ddCardScores(dds, s, { level: s.contractLevel ?? 0 });
+  const cards = [...scores.keys()].map(k => ({ suit: k[0], rank: k[1] }));
+  const tries = equalGroups(s, cards).map(g => g[g.length - 1]);
+  if (tries.length > 1 && depth === 0) return 0;
+  let down = 0;
+  for (const c of tries) {
+    if (scores.get(c.suit + c.rank) < 0) { down++; continue; }
+    const n = cloneState(s);
+    applyCard(n, c);
+    advanceDefenders(dds, n);
+    down += declarerFails(dds, n, tries.length > 1 ? depth - 1 : depth);
+  }
+  return down / tries.length;
+}
+
+// Among the close cards: the natural card (or, if it isn't one of them, the
+// close card best double dummy), unless another leaves declarer clearly more to
+// guess at his next card, or any chance at all to go wrong where that card
+// leaves him a sure line (1.32: West's diamond return after the SQ).
+function ruleCard(dds, state, close, natural, scores) {
+  const key = c => c.suit + c.rank;
+  const own = close.find(r => r.g.some(c => key(c) === key(natural)));
+  const start = own || close.slice().sort((x, y) => scores.get(key(x.c)) - scores.get(key(y.c)))[0];
+  let pick = own ? natural : start.c, pickGuess = declarerGuess(dds, state, pick);
+  for (const r of close) {
+    if (r === start) continue;
+    const g2 = declarerGuess(dds, state, r.c);
+    if (g2 > pickGuess + HARDER_MARGIN || (pickGuess === 0 && g2 > 0)) { pick = r.c; pickGuess = g2; }
   }
   return pick;
-}
-
-// On lead with the contract made whatever the defence does, overtricks are all
-// the double-dummy score still counts. Cashing an ace that sets up dummy's next
-// card saves one, but hands declarer a sure trick he might otherwise not find
-// (TYBP 3.5: East's DA promotes dummy's singleton DK, ten top tricks; a spade
-// return leaves declarer to play the trumps right).
-function establishesDummyCard(state, card) {
-  const dummy = partnerOf(state.declarer);
-  const gone = new Set((state.playHistory || []).filter(p => p.suit === card.suit).map(p => p.rank));
-  const left = RANKS.split('').filter(r => !gone.has(r));
-  return left[0] === card.rank && state.remaining[dummy][card.suit].includes(left[1]);
-}
-
-// Instead: partner's opening-lead suit if we can, else the double-dummy best
-// card that doesn't set up dummy's card. Low from spot cards.
-function quietLead(state, scores, fallback) {
-  const partner = partnerOf(state.turn);
-  const opening = (state.playHistory || []).find(p => p.trickIndex === 0 && p.position === 0);
-  const cards = [...scores.keys()].filter(k => scores.get(k) >= 0).map(k => ({ suit: k[0], rank: k[1] }))
-    .filter(c => !establishesDummyCard(state, c));
-  if (!cards.length) return fallback;
-  const lowOf = list => list.sort((x, y) => RANK_VAL[x.rank] - RANK_VAL[y.rank])[0];
-  const partnerSuit = opening && opening.seat === partner ? cards.filter(c => c.suit === opening.suit) : [];
-  if (partnerSuit.length) return lowOf(partnerSuit);
-  const best = Math.min(...cards.map(c => scores.get(c.suit + c.rank)));
-  return lowOf(cards.filter(c => scores.get(c.suit + c.rank) === best));
 }
 
 // The spot cards (nine and below) of a suit are one choice when they can't
@@ -219,6 +223,14 @@ function equalGroups(state, cards) {
   return groups;
 }
 
+// The natural card among the double-dummy best (ddDefenderCard's fallback):
+//   lead          top of a sequence (the solver lists a group by its top card)
+//   second hand   low
+//   third hand    high against a hidden fourth hand (lowest of touching cards),
+//                 unless partner's card is a sure winner; against dummy fourth,
+//                 the cheapest card that beats the trick and dummy's cards
+//   fourth hand   the cheapest card that wins
+//   otherwise     low; a discard is the lowest non-honour
 function naturalDefenderCard(dds, state) {
   const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
   if (!scores.size) return ddSuggest(dds, state);
@@ -318,4 +330,4 @@ function beatsTrick(state, card) {
   return beats(card, best, state.trick[0].suit, state.trump);
 }
 
-export { ddDefenderCard, naturalDefenderCard, declarerGuess };
+export { ddDefenderCard, naturalDefenderCard, declarerGuess, treeValue };
