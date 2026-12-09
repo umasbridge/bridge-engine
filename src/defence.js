@@ -122,6 +122,13 @@ function withLayout(state, layout) {
 // group of equal cards; the margin keeps sampling noise from deciding.
 const HARDER_MARGIN = 0.1;
 function ddDefenderCard(dds, state) {
+  const pick = ddBestCard(dds, state);
+  if (sideOf(state.turn) === sideOf(state.declarer) || state.trick.length || !establishesDummyCard(state, pick)) return pick;
+  const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
+  return Math.min(...scores.values()) >= 0 ? quietLead(state, scores, pick) : pick;
+}
+
+function ddBestCard(dds, state) {
   const natural = naturalDefenderCard(dds, state);
   if (sideOf(state.turn) === sideOf(state.declarer)) return natural;
   const scores = ddCardScores(dds, state, { level: state.contractLevel ?? 0 });
@@ -148,6 +155,33 @@ function ddDefenderCard(dds, state) {
     if (g2 > pickGuess + HARDER_MARGIN || (pickGuess === 0 && g2 > 0)) { pick = c; pickGuess = g2; }
   }
   return pick;
+}
+
+// On lead with the contract made whatever the defence does, overtricks are all
+// the double-dummy score still counts. Cashing an ace that sets up dummy's next
+// card saves one, but hands declarer a sure trick he might otherwise not find
+// (TYBP 3.5: East's DA promotes dummy's singleton DK, ten top tricks; a spade
+// return leaves declarer to play the trumps right).
+function establishesDummyCard(state, card) {
+  const dummy = partnerOf(state.declarer);
+  const gone = new Set((state.playHistory || []).filter(p => p.suit === card.suit).map(p => p.rank));
+  const left = RANKS.split('').filter(r => !gone.has(r));
+  return left[0] === card.rank && state.remaining[dummy][card.suit].includes(left[1]);
+}
+
+// Instead: partner's opening-lead suit if we can, else the double-dummy best
+// card that doesn't set up dummy's card. Low from spot cards.
+function quietLead(state, scores, fallback) {
+  const partner = partnerOf(state.turn);
+  const opening = (state.playHistory || []).find(p => p.trickIndex === 0 && p.position === 0);
+  const cards = [...scores.keys()].filter(k => scores.get(k) >= 0).map(k => ({ suit: k[0], rank: k[1] }))
+    .filter(c => !establishesDummyCard(state, c));
+  if (!cards.length) return fallback;
+  const lowOf = list => list.sort((x, y) => RANK_VAL[x.rank] - RANK_VAL[y.rank])[0];
+  const partnerSuit = opening && opening.seat === partner ? cards.filter(c => c.suit === opening.suit) : [];
+  if (partnerSuit.length) return lowOf(partnerSuit);
+  const best = Math.min(...cards.map(c => scores.get(c.suit + c.rank)));
+  return lowOf(cards.filter(c => scores.get(c.suit + c.rank) === best));
 }
 
 // The spot cards (nine and below) of a suit are one choice when they can't

@@ -18,6 +18,9 @@ const cases = [
   { name: 'Kantar TYBP 1.32: West, in with the SQ, returns a diamond (declarer must guess)',
     md: 'md|3SKJ75HAQ765DA4CQ3,SQT93H2DK8652CK62,S42HKJT98DQTCAT84,SA86H43DJ973CJ975|', declarer: 'S', trump: 'H', level: 4,
     plays: 'W H2, N HT, E H3, S H5, N H8, E H4, S H6, W D2, N S2, E S6, S SJ, W SQ', expect: ['D5', 'D6', 'D8'] },
+  { name: 'Kantar TYBP 3.5: East, in with the SK, returns a spade, not the DA (sets up dummy\'s DK)',
+    md: 'md|3SA72H97532DT3CA84,SJT96HQJ4DJ976CJ6,SQ3HAKT8DK4CKQ953,SK854H6DAQ852CT72|', declarer: 'S', trump: 'H', level: 4,
+    plays: 'W SJ, N SQ, E SK, S S2', expect: ['S4', 'S5', 'S8'] },
 ];
 
 let bad = 0;
