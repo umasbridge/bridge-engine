@@ -9,6 +9,8 @@ import {
   cloneState, applyCard, legalMoves, isComplete, toDealPbn, cardsInHand,
 } from './game.js';
 import { ddSuggest } from './dd.js';
+import { ddDefenderCard } from './defence.js';
+import { normalizeNotes, scriptCard, seatMode } from './notes.js';
 
 // ── BP interface ─────────────────────────────────────────────────────────────
 // The rules (adapted from ips.js) reach the game engine through P().
@@ -1958,8 +1960,23 @@ const P = () => BP;
 
   // ── Public API ────────────────────────────────────────────────────────────
 
-  function selectCard(dds, state, userSeats, declarer) {
+  // opts (optional):
+  //   notes      per-problem engine notes (src/notes.js): a script of the author's cards and
+  //              a mode ('dd' | 'engine') per computer seat
+  //   ddDefence  book declarer problem: the defenders default to double dummy
+  // Order: the script's card, then the seat's mode, then the routing below.
+  function selectCard(dds, state, userSeats, declarer, opts = {}) {
     try {
+      const notes = opts.notes ? normalizeNotes(opts.notes) : null;
+      const scripted = notes && scriptCard(state, notes);
+      if (scripted) {
+        lastDecision = { turn: state.turn, declarer, scripted: true, selected: scripted.suit + scripted.rank, candidates: [] };
+        return scripted;
+      }
+      if (seatMode(state, userSeats, declarer, notes, opts) === 'dd') {
+        const dd = sideOf(state.turn) === sideOf(declarer) ? ddSuggest(dds, state) : ddDefenderCard(dds, state);
+        if (dd) return dd;
+      }
       const { partner } = P();
       const dummy = partner(declarer);
       const isDefending = userSeats.size === 1

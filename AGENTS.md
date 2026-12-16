@@ -8,16 +8,28 @@ in node and in the browser. The goal of this repo is to make the computer an exp
 
 | Path | Role |
 |------|------|
-| `src/engine.js` | **Card selection.** `selectCard(dds, state, userSeats, declarer)` returns `{ suit, rank }` for `state.turn`. |
+| `src/engine.js` | **Card selection.** `selectCard(dds, state, userSeats, declarer, opts?)` returns `{ suit, rank }` for `state.turn`. It is the only place a computer card is chosen, for declarer and defence problems alike. |
+| `src/notes.js` | **Engine notes** for book problems (`bp_problems.engine_notes`): `normalizeNotes`, `scriptCard`, `seatMode`, `parseNoteCard` |
 | `src/game.js` | Seats, ranks, `trickWinner`, `initPlay` (the state shape), `applyCard`, `legalMoves`, `cloneState`, `isComplete`, `toDealPbn` |
 | `src/lin.js` | `parseDeal`, `parseAuction`, `parseContractOpt`, `parseLead`, `parseScriptCards` (BBO LIN) |
 | `src/dd.js` | `loadSolver()` (lazy-loads `dds/`, returns a `Dds`), `ddSuggest`, `ddCardScores`, `calcDdTable` |
 | `dds/` | Emscripten build of Bo Haglund's DDS (wasm embedded in `dds.js`). Don't edit. |
+| `src/suitcombo.js` | **Suit combinations.** `bestPlay({ north, south, tricks, leadFrom?, top? })` → best lines (probability, headline, full line as a tree) and a West–East split table. `bestPlayInWorker(opts)` → `{ promise, cancel }` runs it in a Web Worker (`src/suitcombo-worker.js`). Also `normalizeHolding`, `holdingProblem`. |
+| `suitcombo/` | Vendored jdh8/suit-combination solver (wasm-bindgen glue + wasm as base64 in `wasm.js`), Apache-2.0. Don't edit; see its README. |
 | `index.js` | Re-exports everything |
+| `test/suitcombo.mjs` | `bestPlay` on combinations with known answers (part of `npm test`) |
 | `test/smoke.mjs` | `npm test`: plays known deals and checks the engine's cards |
 
 ## How selectCard decides
 
+- **Notes first (`opts`).** `opts.notes` is a problem's `engine_notes`:
+  `{ modes: { declarer, partner, defenders }: 'dd'|'engine', script: [{ when: { trick, seat, trick_so_far, history }, play }] }`.
+  1. A matching **script** rule's card is played when it's legal. This is the author's line where a
+     solver would play differently (Killing Defence 1.7: declarer rises with the ♥K).
+  2. The seat's **mode**: `dd` → `ddDefenderCard` (src/defence.js) for a defender, `ddSuggest`
+     for declarer's side; `engine` → the routing below. Missing modes keep the old behaviour:
+     defenders `dd` when `opts.ddDefence` (book declarer problems), everything else `engine`.
+  Calls without `opts` behave exactly as before. `test/notes.mjs` covers this.
 - Routing: when the user defends alone, the user's partner uses `selectPartnerCard`, declarer and
   dummy use `selectDeclarerCard`; otherwise `selectAdversaryCard`. On an exception it logs
   `[IPS] practical search failed` and falls back to `ddSuggest`.

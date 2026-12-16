@@ -1,0 +1,178 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index d0ba28c..39060d7 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -2003,6 +2003,97 @@ impl Solver {
+         })
+     }
+ 
++    /// The line that plays as `plan` does until `plays` (each card in order,
++    /// `None` for a discard or showing out) are played along it, then
++    /// declarer's `card` there in place of the plan's, then the best way on
++    /// from there for at least `target` tricks.  Returns that line and the
++    /// tricks it takes on each of [`layouts`](Self::layouts) (`target` where
++    /// it makes, as [`Analysis::guarantee`]), against defenders answering
++    /// the whole line as well as they can.  [`Error::NotPlayable`] if `plays`
++    /// leave the plan, end where declarer is not to play, or `card` is not
++    /// declarer's to play there; not with ruffs.
++    // bsd: added for alternative lines (bridge-engine suitcombo)
++    pub fn deviate(
++        &mut self,
++        plan: &Plan,
++        plays: &[Option<Rank>],
++        card: Rank,
++        target: u8,
++    ) -> Result<(Plan, Vec<u8>), Error> {
++        self.check(target)?;
++        if self.constraints.ruffs != [0; 4] {
++            return Err(Error::Unsupported);
++        }
++        let (st, won, node, _) = self.replay(plan, plays).ok_or(Error::NotPlayable)?;
++        if !matches!(node, Plan::Declarer { .. }) {
++            return Err(Error::NotPlayable);
++        }
++        let s = self.structure(st.live());
++        let (ch, at, cards) = (self.declarer_moves(&st, &s).into_iter())
++            .find(|&(_, _, m)| m != 1 << RUFF && m >> card.get() & 1 != 0)
++            .ok_or(Error::NotPlayable)?;
++        let need = target.saturating_sub(won);
++        let (_, v) = self.value(ch, target, won);
++        let cs = self.structure(ch.live());
++        let mut req = v;
++        for i in 0..cs.len {
++            req.set(i, req.get(i) * need);
++        }
++        let then = self.plan(ch, req);
++        let sub = Self::declarer_step(at, cards, then);
++        let root = self.root();
++        let line = self.graft(root, plan, plays, sub);
++        let t = self.follow(root, &line, None);
++        let rs = self.structure(root.live());
++        Ok((line, (0..rs.len).map(|i| t.get(i).min(target)).collect()))
++    }
++
++    /// `plan` with `sub` in place of what it plays once `plays` are played
++    /// along it from `st`; a defender's branch merging other cards with the
++    /// one played keeps its way for them
++    fn graft(&mut self, st: State, plan: &Plan, plays: &[Option<Rank>], sub: Plan) -> Plan {
++        let Some((&p, rest)) = plays.split_first() else {
++            return sub;
++        };
++        let s = self.structure(st.live());
++        match plan {
++            Plan::Declarer { seat: at, cards, then } => {
++                let &(ch, _, _) = (self.declarer_moves(&st, &s).iter())
++                    .find(|&&(_, a, m)| seat(a) == *at && m == cards.to_bits())
++                    .expect("a plan's card is a move");
++                Plan::Declarer {
++                    seat: *at,
++                    cards: *cards,
++                    then: Box::new(self.graft(ch, then, rest, sub)),
++                }
++            }
++            Plan::Defender { seat: at, branches, ruff } => {
++                let c = Self::consistent(&st, &s);
++                let (card, _, ch, _) = (self.defender_moves(&st, &s, c).into_iter())
++                    .find(|&(k, _, _, _)| Self::is(&s, k, p))
++                    .expect("plays follow the plan");
++                let mine: Vec<Option<Rank>> = match card {
++                    Card::Class(k) => ranks(s.classes[k].ranks).map(|r| Some(Rank::new(r))).collect(),
++                    _ => vec![None],
++                };
++                let mut out = Vec::new();
++                for (labels, b) in branches {
++                    if labels.contains(&p) {
++                        let others: Vec<_> = labels.iter().copied().filter(|l| !mine.contains(l)).collect();
++                        if !others.is_empty() {
++                            out.push((others, b.clone()));
++                        }
++                        out.push((mine.clone(), self.graft(ch, b, rest, sub.clone())));
++                    } else {
++                        out.push((labels.clone(), b.clone()));
++                    }
++                }
++                Plan::Defender { seat: *at, branches: out, ruff: ruff.clone() }
++            }
++            other => other.clone(),
++        }
++    }
++
+     /// The state after `plays` along `plan`, the tricks won, the rest of
+     /// the plan, and the layout there of each root layout still possible;
+     /// `None` if `plays` leave the plan
+diff --git a/web/src/lib.rs b/web/src/lib.rs
+index 8f2bd0b..51e7202 100644
+--- a/web/src/lib.rs
++++ b/web/src/lib.rs
+@@ -3,7 +3,7 @@
+ //! as JSON, and plays the suit out trick by trick.
+ 
+ use contract_bridge::{Holding, Rank};
+-use suit_combination::{Comparison, Constraints, Error, Game, Scoring, Solver};
++use suit_combination::{Comparison, Constraints, Error, Game, Plan, Scoring, Solver};
+ use wasm_bindgen::prelude::{JsValue, wasm_bindgen};
+ 
+ #[wasm_bindgen]
+@@ -38,6 +38,9 @@ pub struct Trainer {
+     max_tricks: u8,
+     /// Milliseconds each analysis may take, if limited
+     budget: Option<f64>,
++    /// Lines kept by [`best_line`](Self::best_line) and
++    /// [`deviate`](Self::deviate), by id
++    lines: Vec<Plan>,
+ }
+ 
+ // A JsValue error (rather than a String) keeps wasm-bindgen's externref
+@@ -68,6 +71,7 @@ impl Trainer {
+             game: None,
+             comparison: None,
+             budget: None,
++            lines: Vec::new(),
+         })
+     }
+ 
+@@ -165,6 +169,44 @@ impl Trainer {
+         }
+     }
+ 
++    /// [`analyze`](Self::analyze) for at least `target` tricks, as JSON, its
++    /// line kept as `id` for [`deviate`](Self::deviate): `{id, analysis}`
++    /// (or the interrupted answer, with no id)
++    // bsd: added for alternative lines (bridge-engine suitcombo)
++    pub fn best_line(&mut self, target: u8) -> Result<String, JsValue> {
++        self.arm();
++        match self.solver.analyze(target) {
++            Ok(a) => {
++                let json = serde_json::json!({ "id": self.lines.len(), "analysis": a });
++                self.lines.push(a.plan);
++                Ok(json.to_string())
++            }
++            Err(e) => Ok(self.interrupted(e)?.to_string()),
++        }
++    }
++
++    /// Line `id` played until `plays` (JSON array of ranks 2 to 14, `null`
++    /// for a discard or showing out), then declarer's `rank` there, then the
++    /// best way on for `target` tricks: `{id, plan, tricks}` with the tricks
++    /// per layout (`suit_combination::Solver::deviate`); the line is kept
++    /// as `id`
++    // bsd: added for alternative lines (bridge-engine suitcombo)
++    pub fn deviate(&mut self, id: usize, plays: &str, rank: u8, target: u8) -> Result<String, JsValue> {
++        let plays: Vec<Option<u8>> =
++            serde_json::from_str(plays).map_err(|e| err(format!("plays: {e}")))?;
++        let plays = (plays.into_iter())
++            .map(|r| r.map(Rank::try_new).transpose())
++            .collect::<Result<Vec<_>, _>>()
++            .map_err(|_| err("plays: a rank is 2 to 14"))?;
++        let rank = Rank::try_new(rank).map_err(|_| err("rank: 2 to 14"))?;
++        let plan = self.lines.get(id).ok_or_else(|| err("no such line"))?.clone();
++        self.arm();
++        let (line, tricks) = self.solver.deviate(&plan, &plays, rank, target).map_err(err)?;
++        let json = serde_json::json!({ "id": self.lines.len(), "plan": line, "tricks": tricks });
++        self.lines.push(line);
++        Ok(json.to_string())
++    }
++
+     /// [`analyze`](Self::analyze) for at least `target` tricks, as JSON
+     pub fn target(&mut self, target: u8) -> Result<String, JsValue> {
+         Ok(self.analyze(target)?.to_string())
